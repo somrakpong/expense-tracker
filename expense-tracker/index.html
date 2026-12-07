@@ -106,8 +106,13 @@
         <button type="button" id="recAdd" class="btn">＋ เพิ่มรายการประจำ</button>
       </div>
       <div class="panel">
+        <h3>ซิงก์ข้ามเครื่อง</h3>
+        <p class="hint">เข้าสู่ระบบบัญชีเดียวกันทุกเครื่อง เพื่อให้ข้อมูลตรงกันอัตโนมัติ</p>
+        <div data-sync></div>
+      </div>
+      <div class="panel">
         <h3>สำรองและกู้คืนข้อมูล</h3>
-        <p class="hint">ข้อมูลเก็บในเครื่องนี้เท่านั้น ควรสำรองไว้เป็นระยะ</p>
+        <p class="hint">ควรสำรองข้อมูลเป็นไฟล์ไว้เป็นระยะ</p>
         <p class="status" id="backupInfo"></p>
         <p class="status" id="persistInfo"></p>
         <div class="btn-col">
@@ -218,5 +223,6 @@
 
   <div id="toast" class="toast" role="status"></div>
   <script src="app.js"></script>
+  <script type="module" src="../shared/sync.js"></script>
 </body>
 </html>

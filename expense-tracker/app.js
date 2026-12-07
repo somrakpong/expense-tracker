@@ -78,7 +78,10 @@ function run(store, mode, fn) {
   return new Promise((resolve, reject) => {
     const t = db.transaction(store, mode);
     const req = fn(t.objectStore(store));
-    t.oncomplete = () => resolve(req && req.result);
+    t.oncomplete = () => {
+      resolve(req && req.result);
+      if (mode === 'readwrite' && window.AppSync) window.AppSync.changed();
+    };
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);
   });
@@ -1139,6 +1142,48 @@ $('importFile').addEventListener('change', async (e) => {
   }
 });
 
+// ---------- Sync adapter (ใช้โดย ../shared/sync.js) ----------
+const SYNC_KEYS = { [TX]: 'id', [BG]: 'category', [RC]: 'id', [CT]: 'id', [PS]: 'id' };
+let syncReady, syncFailed;
+window.syncAdapter = {
+  app: 'expense',
+  fresh: false, // true = ข้อมูลในเครื่องเพิ่งถูกสร้างใหม่
+  ready: new Promise((res, rej) => { syncReady = res; syncFailed = rej; }),
+  busy: () => !!document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''),
+  async read() {
+    const m = new Map();
+    for (const [store, key] of Object.entries(SYNC_KEYS)) {
+      for (const r of await run(store, 'readonly', (s) => s.getAll())) m.set(store + ':' + r[key], r);
+    }
+    return m;
+  },
+  async apply(changes) {
+    for (const store of Object.keys(SYNC_KEYS)) {
+      const list = [...changes].filter(([k]) => k.startsWith(store + ':'));
+      if (!list.length) continue;
+      await run(store, 'readwrite', (s) => {
+        for (const [k, v] of list) { if (v === null) s.delete(k.slice(store.length + 1)); else s.put(v); }
+      });
+    }
+    await loadAll();
+    await ensureVisible();
+    await afterCatChange();
+    renderPresets();
+    renderRecurring();
+  },
+};
+window.syncAdapter.ready.catch(() => {});
+
+async function loadAll() {
+  cats = await run(CT, 'readonly', (s) => s.getAll());
+  rebuildCats();
+  all = await run(TX, 'readonly', (s) => s.getAll());
+  budgets = {};
+  for (const b of await run(BG, 'readonly', (s) => s.getAll())) budgets[b.category] = b.amount;
+  recurring = await run(RC, 'readonly', (s) => s.getAll());
+  presets = await run(PS, 'readonly', (s) => s.getAll());
+}
+
 // ---------- Init ----------
 (async function init() {
   try {
@@ -1146,28 +1191,27 @@ $('importFile').addEventListener('change', async (e) => {
     cats = await run(CT, 'readonly', (s) => s.getAll());
     if (!cats.length) {
       cats = freshCats();
+      window.syncAdapter.fresh = true;
       await run(CT, 'readwrite', (s) => { cats.forEach((c) => s.put(c)); });
     } else {
       const seeded = Number(ls.get('catsSeedV')) || 1;
       if (seeded < SEED_VERSION) await addNewDefaults(seeded);
     }
     ls.set('catsSeedV', String(SEED_VERSION));
-    rebuildCats();
-    all = await run(TX, 'readonly', (s) => s.getAll());
-    for (const b of await run(BG, 'readonly', (s) => s.getAll())) budgets[b.category] = b.amount;
-    recurring = await run(RC, 'readonly', (s) => s.getAll());
-    presets = await run(PS, 'readonly', (s) => s.getAll());
+    await loadAll();
     await ensureVisible();
     if (!ls.get('firstUseAt')) ls.set('firstUseAt', String(all.length ? Math.min(...all.map((t) => t.createdAt || Date.now())) : Date.now()));
     const n = await generateRecurring();
     if (n) toast(`เพิ่มรายการประจำ ${n} รายการ`);
   } catch (err) {
     console.error(err);
+    syncFailed(err);
     if (!cats.length) { cats = freshCats(); rebuildCats(); }
     toast('เปิดฐานข้อมูลไม่ได้');
   }
   buildBudgetInputs();
   render();
+  syncReady();
   updateStorageInfo();
   // เปิดแอปค้างข้ามวัน: ตรวจรายการประจำอีกครั้งเมื่อกลับมาที่หน้าจอ
   document.addEventListener('visibilitychange', async () => {

@@ -1,5 +1,5 @@
 'use strict';
-// ข้อมูลเก็บใน localStorage ของเบราว์เซอร์เครื่องนี้เท่านั้น
+// ข้อมูลเก็บใน localStorage ของเครื่องนี้ และซิงก์ข้ามเครื่องผ่าน ../shared/sync.js เมื่อเข้าสู่ระบบ
 const KEY = 'trip-planner-v1';
 const CATS = ['เดินทาง', 'ที่พัก', 'ตั๋ว/แพ็กเกจ', 'ของใช้', 'สื่อสาร', 'กิน/ช้อปปิ้ง', 'อื่นๆ'];
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -57,7 +57,7 @@ function load() {
   } catch (_) {}
   return { trips: [seedTokyo()] };
 }
-const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const save = () => { localStorage.setItem(KEY, JSON.stringify(state)); if (window.AppSync) window.AppSync.changed(); };
 const getTrip = () => state.trips.find((t) => t.id === route.trip);
 
 // ---------- helpers ----------
@@ -238,12 +238,16 @@ function editTrip(t) {
 // ---------- menu: backup / restore ----------
 document.getElementById('back').onclick = () => { route.trip = null; render(); };
 document.getElementById('menu').onclick = () => {
+  const syncBox = h('div', {});
   openForm('ตั้งค่า', [
-    { node: h('p', { class: 'muted' }, 'ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ซิงก์ข้ามเครื่อง — สำรองเป็นไฟล์ JSON ก่อนย้ายเครื่อง') },
+    { node: h('h3', {}, 'ซิงก์ข้ามเครื่อง') },
+    { node: syncBox },
+    { node: h('h3', {}, 'สำรองข้อมูล') },
     { node: h('div', { class: 'row' },
       h('button', { type: 'button', class: 'btn ghost', onclick: exportJson }, 'สำรองข้อมูล'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => document.getElementById('file').click() }, 'นำเข้า')) },
   ], () => {});
+  if (window.AppSync) window.AppSync.mount(syncBox);
 };
 const fileInput = h('input', { type: 'file', id: 'file', accept: 'application/json', hidden: true, onchange: importJson });
 document.body.append(fileInput);
@@ -261,6 +265,33 @@ function importJson(e) {
     state = s; route.trip = null; save(); render(); dlg.close();
   }).catch(() => alert('ไฟล์ไม่ถูกต้อง')).finally(() => { e.target.value = ''; });
 }
+
+// ---------- sync adapter ----------
+function useState(s) {
+  state = s;
+  if (!getTrip()) route.trip = null;
+  render();
+}
+window.syncAdapter = {
+  app: 'trips',
+  // ยังไม่เคยบันทึก = ทริปตัวอย่างยังไม่ใช่ข้อมูลของผู้ใช้ จึงไม่ส่งขึ้นคลาวด์
+  fresh: localStorage.getItem(KEY) === null,
+  busy: () => dlg.open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''),
+  async read() {
+    const raw = localStorage.getItem(KEY);
+    if (raw === null) return this.fresh ? new Map() : null;
+    return new Map(JSON.parse(raw).trips.map((t) => ['trip:' + t.id, t]));
+  },
+  async apply(changes) {
+    const raw = localStorage.getItem(KEY);
+    const trips = new Map((raw ? JSON.parse(raw).trips : []).map((t) => ['trip:' + t.id, t]));
+    for (const [k, v] of changes) { if (v === null) trips.delete(k); else trips.set(k, v); }
+    localStorage.setItem(KEY, JSON.stringify({ trips: [...trips.values()] }));
+    useState(load());
+  },
+};
+// อีกแท็บแก้ข้อมูล: โหลดใหม่ ไม่ให้แท็บนี้เขียนทับด้วยข้อมูลเก่า
+addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) useState(load()); });
 
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
