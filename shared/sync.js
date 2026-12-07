@@ -60,6 +60,32 @@ function draw() {
   }
 }
 
+// หน้าบังคับเข้าสู่ระบบ: แสดงเมื่อเชื่อมต่อ Firebase ได้แต่ยังไม่ได้ login
+let gate = null;
+function showGate() {
+  if (gate && gate.isConnected) return;
+  gate = document.createElement('div');
+  gate.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:#111;color:#fff;font-family:inherit';
+  const h = document.createElement('h2');
+  h.textContent = 'กรุณาเข้าสู่ระบบ';
+  const p = document.createElement('p');
+  p.textContent = 'เข้าสู่ระบบด้วย Google เพื่อใช้งานและซิงก์ข้อมูลข้ามเครื่อง';
+  const msg = document.createElement('p');
+  msg.style.color = '#f88';
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = 'เข้าสู่ระบบด้วย Google';
+  b.style.cssText = 'padding:12px 24px;font-size:16px;border-radius:8px;border:0;cursor:pointer';
+  b.onclick = () => backend.signIn().catch((e) => {
+    if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) return;
+    console.error('sync', e);
+    msg.textContent = '⚠️ ' + (ERR[e.code] || 'เข้าสู่ระบบไม่สำเร็จ (' + (e.code || e.message) + ')');
+  });
+  gate.append(h, p, b, msg);
+  document.body.append(gate);
+}
+function hideGate() { if (gate) { gate.remove(); gate = null; } }
+
 // base/cursor ของการซิงก์ เก็บแยกจากข้อมูลแอป
 const metaDB = () => new Promise((res, rej) => {
   const r = indexedDB.open('sync-meta', 1);
@@ -133,8 +159,8 @@ async function connect() {
       localStorage.setItem('syncUid', u.uid);
     }
     user = u;
-    if (u) sync.start(u.uid).catch((e) => setStatus('error', e));
-    else { sync.stop(); setStatus('out'); }
+    if (u) { hideGate(); sync.start(u.uid).catch((e) => setStatus('error', e)); }
+    else { sync.stop(); setStatus('out'); showGate(); }
   });
 }
 
