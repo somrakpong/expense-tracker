@@ -32,6 +32,17 @@
   <main>
     <!-- รายการ -->
     <section id="view-list" class="view">
+      <div id="backupBanner" class="banner" hidden>
+        <span id="bannerText"></span>
+        <div class="banner-actions">
+          <button type="button" id="bannerNow">สำรองเลย</button>
+          <button type="button" id="bannerLater">ไว้ทีหลัง</button>
+        </div>
+      </div>
+      <div id="quick" class="quick" hidden>
+        <div class="quick-label">⚡ ปุ่มลัด</div>
+        <div id="quickRow" class="quick-row"></div>
+      </div>
       <div class="filters">
         <input id="search" type="search" placeholder="ค้นหาโน้ตหรือหมวดหมู่" autocomplete="off">
         <div class="chips" id="typeChips">
@@ -74,6 +85,21 @@
         <div id="budgetInputs" class="budget-inputs"></div>
       </div>
       <div class="panel">
+        <h3>หมวดหมู่</h3>
+        <p class="hint">เพิ่ม แก้ไข ซ่อน หรือจัดลำดับหมวดได้ หมวดที่มีรายการใช้อยู่ลบไม่ได้ ให้ใช้ซ่อนแทน</p>
+        <h4>รายจ่าย</h4>
+        <div id="catListExpense" class="rec-list"></div>
+        <button type="button" class="btn" data-addcat="expense">＋ เพิ่มหมวดรายจ่าย</button>
+        <h4>รายรับ</h4>
+        <div id="catListIncome" class="rec-list"></div>
+        <button type="button" class="btn" data-addcat="income">＋ เพิ่มหมวดรายรับ</button>
+      </div>
+      <div class="panel">
+        <h3>ปุ่มลัด</h3>
+        <p class="hint">กดครั้งเดียวบันทึกรายการวันนี้ทันที สร้างได้ตอนเพิ่มรายการ โดยติ๊ก "บันทึกเป็นปุ่มลัด"</p>
+        <div id="presetList" class="rec-list"></div>
+      </div>
+      <div class="panel">
         <h3>รายการประจำ</h3>
         <p class="hint">ระบบจะเพิ่มรายการให้อัตโนมัติทุกเดือนเมื่อถึงวันที่กำหนด (ตอนเปิดแอป) การแก้ไขมีผลกับรายการที่จะสร้างต่อไปเท่านั้น</p>
         <div id="recList" class="rec-list"></div>
@@ -82,6 +108,8 @@
       <div class="panel">
         <h3>สำรองและกู้คืนข้อมูล</h3>
         <p class="hint">ข้อมูลเก็บในเครื่องนี้เท่านั้น ควรสำรองไว้เป็นระยะ</p>
+        <p class="status" id="backupInfo"></p>
+        <p class="status" id="persistInfo"></p>
         <div class="btn-col">
           <button type="button" id="exportJson" class="btn">⬇ สำรองข้อมูล (JSON)</button>
           <button type="button" id="exportCsv" class="btn">⬇ ส่งออก CSV (เปิดใน Excel)</button>
@@ -123,6 +151,7 @@
         <label>วันที่ <input id="date" type="date" required></label>
         <label>โน้ต <input id="note" type="text" maxlength="100" placeholder="ไม่บังคับ"></label>
       </div>
+      <label class="check" id="presetRow"><input type="checkbox" id="savePreset"> บันทึกเป็นปุ่มลัด</label>
 
       <div class="actions">
         <button type="button" id="deleteBtn" class="danger" hidden>ลบ</button>
@@ -161,6 +190,27 @@
 
       <div class="actions">
         <button type="button" id="rDelete" class="danger" hidden>ลบ</button>
+        <button type="submit" class="primary">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="cSheet">
+    <form id="cForm" method="dialog">
+      <div class="sheet-head">
+        <h2 id="cTitle">เพิ่มหมวดหมู่</h2>
+        <button type="button" id="cClose" class="icon-btn" aria-label="ปิด">✕</button>
+      </div>
+      <div class="row">
+        <label>ไอคอน (อิโมจิ) <input id="cIcon" type="text" maxlength="8" required></label>
+        <label>ชื่อหมวด <input id="cName" type="text" maxlength="30" required></label>
+      </div>
+      <div id="emojiPick" class="emoji-pick"></div>
+      <div id="colorPick" class="color-pick" role="radiogroup" aria-label="สี"></div>
+      <label class="check"><input type="checkbox" id="cFav"> ⭐ หมวดที่ใช้บ่อย (แสดงไว้บนสุดตอนเลือกหมวด)</label>
+      <label class="check"><input type="checkbox" id="cHidden"> ซ่อนหมวดนี้ (ไม่แสดงตอนเพิ่มรายการ)</label>
+      <div class="actions">
+        <button type="button" id="cDelete" class="danger" hidden>ลบ</button>
         <button type="submit" class="primary">บันทึก</button>
       </div>
     </form>

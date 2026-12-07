@@ -1,42 +1,74 @@
 'use strict';
 
-// ---------- Categories ----------
-const CATEGORIES = {
-  expense: [
-    { id: 'food', name: 'อาหาร', icon: '🍜', color: '#f97316' },
-    { id: 'transport', name: 'เดินทาง', icon: '🚌', color: '#3b82f6' },
-    { id: 'shopping', name: 'ช้อปปิ้ง', icon: '🛍️', color: '#ec4899' },
-    { id: 'bills', name: 'บิล/สาธารณูปโภค', icon: '💡', color: '#eab308' },
-    { id: 'home', name: 'ที่พัก', icon: '🏠', color: '#8b5cf6' },
-    { id: 'health', name: 'สุขภาพ', icon: '💊', color: '#10b981' },
-    { id: 'fun', name: 'บันเทิง', icon: '🎮', color: '#06b6d4' },
-    { id: 'other-e', name: 'อื่นๆ', icon: '📦', color: '#94a3b8' },
-  ],
-  income: [
-    { id: 'salary', name: 'เงินเดือน', icon: '💼', color: '#15803d' },
-    { id: 'bonus', name: 'โบนัส', icon: '🎁', color: '#16a34a' },
-    { id: 'sale', name: 'ขายของ', icon: '🏷️', color: '#22c55e' },
-    { id: 'other-i', name: 'อื่นๆ', icon: '💰', color: '#4ade80' },
-  ],
-};
-const ALL_CATS = [...CATEGORIES.expense, ...CATEGORIES.income];
+// ---------- Categories (editable, stored in IndexedDB) ----------
+// since: N = เพิ่มในชุดหมวดเวอร์ชัน N (2 = แยกละเอียดขึ้น, 3 = หมวดเกม) ผู้ใช้เดิมจะได้รับเพิ่มโดยไม่แตะหมวดที่มีอยู่
+const SEED_VERSION = 3;
+const DEFAULT_CATS = [
+  { id: 'food', type: 'expense', name: 'อาหาร', icon: '🍜', color: '#f97316' },
+  { id: 'drink', type: 'expense', name: 'เครื่องดื่ม', icon: '☕', color: '#b45309', since: 2 },
+  { id: 'snack', type: 'expense', name: 'ขนม/ของหวาน', icon: '🍰', color: '#fb7185', since: 2 },
+  { id: 'grocery', type: 'expense', name: 'ของสด/ซูเปอร์', icon: '🛒', color: '#84cc16', since: 2 },
+  { id: 'transport', type: 'expense', name: 'เดินทาง', icon: '🚌', color: '#3b82f6' },
+  { id: 'fuel', type: 'expense', name: 'น้ำมัน/ทางด่วน', icon: '⛽', color: '#0ea5e9', since: 2 },
+  { id: 'shopping', type: 'expense', name: 'ช้อปปิ้ง', icon: '🛍️', color: '#ec4899' },
+  { id: 'clothes', type: 'expense', name: 'เสื้อผ้า', icon: '👕', color: '#d946ef', since: 2 },
+  { id: 'bills', type: 'expense', name: 'บิล/สาธารณูปโภค', icon: '💡', color: '#eab308' },
+  { id: 'telecom', type: 'expense', name: 'โทรศัพท์/เน็ต', icon: '📱', color: '#6366f1', since: 2 },
+  { id: 'home', type: 'expense', name: 'ที่พัก', icon: '🏠', color: '#8b5cf6' },
+  { id: 'health', type: 'expense', name: 'สุขภาพ', icon: '💊', color: '#10b981' },
+  { id: 'fun', type: 'expense', name: 'บันเทิง', icon: '🎮', color: '#06b6d4' },
+  { id: 'game-topup', type: 'expense', name: 'เติมเกม', icon: '💎', color: '#a855f7', since: 3 },
+  { id: 'goods', type: 'expense', name: 'ซื้อ goods', icon: '🧸', color: '#f59e0b', since: 3 },
+  { id: 'learn', type: 'expense', name: 'การเรียน/หนังสือ', icon: '📚', color: '#14b8a6', since: 2 },
+  { id: 'gift', type: 'expense', name: 'ของขวัญ/ทำบุญ', icon: '🎀', color: '#f43f5e', since: 2 },
+  { id: 'other-e', type: 'expense', name: 'อื่นๆ', icon: '📦', color: '#94a3b8' },
+  { id: 'salary', type: 'income', name: 'เงินเดือน', icon: '💼', color: '#15803d' },
+  { id: 'bonus', type: 'income', name: 'โบนัส', icon: '🎁', color: '#16a34a' },
+  { id: 'side', type: 'income', name: 'งานเสริม/ฟรีแลนซ์', icon: '💻', color: '#059669', since: 2 },
+  { id: 'sale', type: 'income', name: 'ขายของ', icon: '🏷️', color: '#22c55e' },
+  { id: 'invest', type: 'income', name: 'ดอกเบี้ย/ปันผล', icon: '🏦', color: '#0d9488', since: 2 },
+  { id: 'other-i', type: 'income', name: 'อื่นๆ', icon: '💰', color: '#4ade80' },
+];
+const catRecord = (d, order) => ({ id: d.id, type: d.type, name: d.name, icon: d.icon, color: d.color, hidden: false, fav: false, order });
+const freshCats = () => DEFAULT_CATS.map((d, i) => catRecord(d, i));
+
+const COLORS = ['#f97316', '#3b82f6', '#ec4899', '#eab308', '#8b5cf6', '#10b981', '#06b6d4', '#94a3b8', '#ef4444', '#15803d'];
+const EMOJIS = ['🍜', '☕', '🍔', '🛒', '🚌', '🚗', '⛽', '🏠', '💡', '📱', '💊', '🎮', '🎬', '🎁', '✈️', '👕', '📚', '🐶', '💼', '💰', '🏷️', '🏦', '🧾', '📦'];
+const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+let cats = []; // ทุกหมวด รวมที่ซ่อน
+let ALL_CATS = [];
+const CATEGORIES = { expense: [], income: [] }; // เฉพาะหมวดที่ไม่ซ่อน
+function rebuildCats() {
+  cats.sort((a, b) => a.order - b.order);
+  ALL_CATS = cats;
+  CATEGORIES.expense = cats.filter((c) => c.type === 'expense' && !c.hidden);
+  CATEGORIES.income = cats.filter((c) => c.type === 'income' && !c.hidden);
+}
 const findCat = (id) => ALL_CATS.find((c) => c.id === id) || { id, name: '?', icon: '❓', color: '#94a3b8' };
-const isCatOfType = (id, type) => CATEGORIES[type].some((c) => c.id === id);
+const isCatOfType = (id, type, list = ALL_CATS) => list.some((c) => c.id === id && c.type === type);
+const pickable = (id, type, editing) => ALL_CATS.some((c) => c.id === id && c.type === type && (!c.hidden || editing));
+// หมวดเริ่มต้นเมื่อยังไม่เคยเลือก: หมวดที่ใช้บ่อยหมวดแรก ไม่มีก็ใช้หมวดแรกของประเภทนั้น
+const defaultCat = (type) => (CATEGORIES[type].find((c) => c.fav) || CATEGORIES[type][0]).id;
 
 // ---------- Storage (IndexedDB) ----------
 const DB_NAME = 'expense-tracker';
 const TX = 'transactions';
 const BG = 'budgets';
 const RC = 'recurring';
+const CT = 'categories';
+const PS = 'presets';
 
 function openDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 3);
+    const req = indexedDB.open(DB_NAME, 4);
     req.onupgradeneeded = () => {
       const d = req.result;
       if (!d.objectStoreNames.contains(TX)) d.createObjectStore(TX, { keyPath: 'id' });
       if (!d.objectStoreNames.contains(BG)) d.createObjectStore(BG, { keyPath: 'category' });
       if (!d.objectStoreNames.contains(RC)) d.createObjectStore(RC, { keyPath: 'id' });
+      if (!d.objectStoreNames.contains(CT)) d.createObjectStore(CT, { keyPath: 'id' });
+      if (!d.objectStoreNames.contains(PS)) d.createObjectStore(PS, { keyPath: 'id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -62,6 +94,11 @@ const monthKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const DAY = 24 * 60 * 60 * 1000;
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
+};
 
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -75,12 +112,18 @@ function svg(tag, attrs, ...kids) {
   e.append(...kids);
   return e;
 }
-function toast(msg) {
+function toast(msg, action) {
   const t = $('toast');
-  t.textContent = msg;
+  t.replaceChildren(document.createTextNode(msg));
+  t.classList.toggle('has-action', !!action);
+  if (action) {
+    const b = el('button', { type: 'button', textContent: action.label });
+    b.addEventListener('click', () => { t.classList.remove('show'); action.fn(); });
+    t.append(b);
+  }
   t.classList.add('show');
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => t.classList.remove('show'), 2400);
+  toast.t = setTimeout(() => t.classList.remove('show'), action ? 5000 : 2400);
 }
 
 // ---------- State ----------
@@ -88,11 +131,13 @@ let db;
 let all = [];
 let budgets = {}; // categoryId -> amount
 let recurring = [];
-let rform = { id: null, type: 'expense', category: null };
+let presets = [];
 let viewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let view = 'list';
 let filter = { type: 'all', q: '', from: '', to: '' };
 let form = { id: null, type: 'expense', category: null, createdAt: null };
+let rform = { id: null, type: 'expense', category: null };
+let cform = { id: null, type: 'expense', color: COLORS[0] };
 
 const rangeActive = () => !!(filter.from || filter.to);
 const monthItems = () => all.filter((t) => t.date.startsWith(monthKey(viewMonth)));
@@ -118,6 +163,8 @@ function renderHeader(scope) {
 
 // ---------- Render: list ----------
 function renderList(scope) {
+  renderBanner();
+  renderQuick();
   const q = filter.q.trim().toLowerCase();
   const items = scope
     .filter((t) => filter.type === 'all' || t.type === filter.type)
@@ -210,7 +257,6 @@ function dailyBars(items) {
 }
 
 function renderStats(scope) {
-  // Donut + legend (expenses in current scope)
   const totals = new Map();
   for (const t of scope) if (t.type === 'expense') totals.set(t.category, (totals.get(t.category) || 0) + t.amount);
   const data = [...totals].map(([id, amount]) => ({ cat: findCat(id), amount })).sort((a, b) => b.amount - a.amount);
@@ -224,24 +270,23 @@ function renderStats(scope) {
   } else {
     donutBox.append(donut(data, total));
     for (const d of data) {
+      const dot = el('span', { className: 'dot' });
+      dot.style.background = d.cat.color;
       legend.append(el('li', {},
-        el('span', { className: 'dot' }),
+        dot,
         el('span', { className: 'lname', textContent: `${d.cat.icon} ${d.cat.name}` }),
         el('span', { className: 'lpct', textContent: Math.round((d.amount / total) * 100) + '%' }),
         el('b', { textContent: money(d.amount) })));
-      legend.lastChild.firstChild.style.background = d.cat.color;
     }
   }
 
-  // Daily bars (month mode only)
   $('dailyPanel').hidden = rangeActive();
   $('bars').replaceChildren(...(rangeActive() ? [] : [dailyBars(scope)]));
 
-  // Budgets (always the viewed month)
   const mi = monthItems();
   const box = $('budgetBars');
   box.replaceChildren();
-  const rows = CATEGORIES.expense.filter((c) => budgets[c.id] > 0);
+  const rows = ALL_CATS.filter((c) => c.type === 'expense' && budgets[c.id] > 0);
   if (!rows.length) {
     box.append(el('div', { className: 'empty small', textContent: 'ยังไม่ได้ตั้งงบ — ไปที่แท็บ "ตั้งค่า"' }));
   }
@@ -273,14 +318,57 @@ function setView(v) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
   $('top').hidden = v === 'settings';
   $('fab').hidden = v !== 'list';
-  if (v === 'settings') { refreshBudgetInputs(); renderRecurring(); }
+  if (v === 'settings') {
+    refreshBudgetInputs();
+    renderCategories();
+    renderPresets();
+    renderRecurring();
+    renderBackupInfo();
+    updateStorageInfo();
+  }
   render();
   window.scrollTo(0, 0);
+}
+
+// ---------- Backup reminder & storage protection ----------
+const BACKUP_EVERY_DAYS = 14;
+
+function backupAgeInfo() {
+  const last = Number(ls.get('lastBackupAt')) || 0;
+  const first = Number(ls.get('firstUseAt')) || Date.now();
+  const ref = last || first;
+  return { last, days: Math.floor((Date.now() - ref) / DAY) };
+}
+function renderBanner() {
+  const { last, days } = backupAgeInfo();
+  const snooze = Number(ls.get('backupSnoozeUntil')) || 0;
+  const show = all.length > 0 && days >= BACKUP_EVERY_DAYS && Date.now() > snooze;
+  $('backupBanner').hidden = !show;
+  if (show) $('bannerText').textContent = last ? `⚠️ ยังไม่ได้สำรองข้อมูลมา ${days} วันแล้ว` : `⚠️ ยังไม่เคยสำรองข้อมูล (ใช้งานมา ${days} วัน)`;
+}
+function renderBackupInfo() {
+  const last = Number(ls.get('lastBackupAt')) || 0;
+  $('backupInfo').textContent = last
+    ? `สำรองล่าสุด: ${new Date(last).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}`
+    : 'ยังไม่เคยสำรองข้อมูล';
+}
+async function updateStorageInfo() {
+  let persisted = false;
+  try {
+    if (navigator.storage && navigator.storage.persisted) {
+      persisted = await navigator.storage.persisted();
+      if (!persisted && navigator.storage.persist) persisted = await navigator.storage.persist();
+    }
+  } catch { /* ignore */ }
+  $('persistInfo').textContent = persisted
+    ? '🔒 เบราว์เซอร์รับประกันว่าจะไม่ลบข้อมูลอัตโนมัติ'
+    : '⚠️ เบราว์เซอร์อาจลบข้อมูลเองเมื่อพื้นที่เครื่องเต็ม — ติดตั้งแอปลงหน้าจอหลักและสำรองข้อมูลไว้เสมอ';
 }
 
 // ---------- Budgets (settings) ----------
 function buildBudgetInputs() {
   const box = $('budgetInputs');
+  box.replaceChildren();
   for (const c of CATEGORIES.expense) {
     const input = el('input', { type: 'text', inputMode: 'decimal', placeholder: 'ไม่จำกัด', id: 'budget-' + c.id, autocomplete: 'off' });
     input.addEventListener('change', async () => {
@@ -299,7 +387,10 @@ function buildBudgetInputs() {
   }
 }
 function refreshBudgetInputs() {
-  for (const c of CATEGORIES.expense) $('budget-' + c.id).value = budgets[c.id] ? String(budgets[c.id]) : '';
+  for (const c of CATEGORIES.expense) {
+    const i = $('budget-' + c.id);
+    if (i) i.value = budgets[c.id] ? String(budgets[c.id]) : '';
+  }
 }
 
 function budgetWarning(rec) {
@@ -311,6 +402,123 @@ function budgetWarning(rec) {
   if (pct > 100) return `⚠️ เกินงบ "${name}" แล้ว`;
   if (pct >= 80) return `⚠️ ใช้งบ "${name}" ไปแล้ว ${Math.round(pct)}%`;
   return '';
+}
+
+// ---------- Category management ----------
+const csheet = $('cSheet');
+
+function renderCategories() {
+  for (const type of ['expense', 'income']) {
+    const box = $(type === 'expense' ? 'catListExpense' : 'catListIncome');
+    box.replaceChildren();
+    const list = cats.filter((c) => c.type === type);
+    list.forEach((c, i) => {
+      const dot = el('span', { className: 'dot' });
+      dot.style.background = c.color;
+      const edit = el('button', { type: 'button', className: 'item' },
+        el('div', { className: 'ico', textContent: c.icon }),
+        el('div', { className: 'meta' }, el('b', { textContent: c.name }), ...(c.hidden ? [el('small', { textContent: 'ซ่อนอยู่' })] : [])),
+        dot);
+      edit.addEventListener('click', () => openCatSheet(type, c));
+      const star = el('button', { type: 'button', className: 'mini-btn star' + (c.fav ? ' on' : ''), textContent: c.fav ? '⭐' : '☆', title: c.fav ? 'เอาออกจากหมวดที่ใช้บ่อย' : 'ตั้งเป็นหมวดที่ใช้บ่อย' });
+      star.addEventListener('click', () => toggleFav(c));
+      const up = el('button', { type: 'button', className: 'mini-btn', textContent: '↑', title: 'เลื่อนขึ้น', disabled: i === 0 });
+      const down = el('button', { type: 'button', className: 'mini-btn', textContent: '↓', title: 'เลื่อนลง', disabled: i === list.length - 1 });
+      up.addEventListener('click', () => moveCat(list[i], list[i - 1]));
+      down.addEventListener('click', () => moveCat(list[i], list[i + 1]));
+      box.append(el('div', { className: 'rec-row' + (c.hidden ? ' paused' : '') }, edit, star, up, down));
+    });
+  }
+}
+
+async function toggleFav(c) {
+  c.fav = !c.fav;
+  await run(CT, 'readwrite', (s) => s.put(c));
+  rebuildCats();
+  renderCategories();
+  toast(c.fav ? `⭐ ตั้ง "${c.name}" เป็นหมวดที่ใช้บ่อยแล้ว` : `เอา "${c.name}" ออกจากหมวดที่ใช้บ่อยแล้ว`);
+}
+
+async function moveCat(a, b) {
+  if (!a || !b) return;
+  [a.order, b.order] = [b.order, a.order];
+  await run(CT, 'readwrite', (s) => { s.put(a); s.put(b); });
+  rebuildCats();
+  renderCategories();
+}
+
+function drawEmoji() {
+  const box = $('emojiPick');
+  box.replaceChildren();
+  for (const e of EMOJIS) {
+    const b = el('button', { type: 'button', textContent: e, className: 'emoji' });
+    b.addEventListener('click', () => { $('cIcon').value = e; });
+    box.append(b);
+  }
+}
+function drawColors() {
+  const box = $('colorPick');
+  box.replaceChildren();
+  for (const c of COLORS) {
+    const b = el('button', { type: 'button', className: 'swatch' + (c === cform.color ? ' active' : ''), title: c });
+    b.style.background = c;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(c === cform.color));
+    b.addEventListener('click', () => { cform.color = c; drawColors(); });
+    box.append(b);
+  }
+}
+function openCatSheet(type, c) {
+  cform = { id: c ? c.id : null, type, color: c ? c.color : COLORS[0] };
+  $('cTitle').textContent = c ? 'แก้ไขหมวดหมู่' : type === 'expense' ? 'เพิ่มหมวดรายจ่าย' : 'เพิ่มหมวดรายรับ';
+  $('cIcon').value = c ? c.icon : '';
+  $('cName').value = c ? c.name : '';
+  $('cHidden').checked = c ? c.hidden : false;
+  $('cFav').checked = c ? !!c.fav : false;
+  $('cDelete').hidden = !c;
+  drawEmoji();
+  drawColors();
+  csheet.showModal();
+}
+
+// เพิ่มหมวดมาตรฐานใหม่ (since > fromV) ให้ผู้ใช้เดิม โดยแทรกถัดจากหมวดมาตรฐานที่อยู่ก่อนหน้า
+// ไม่แก้/ไม่เรียงหมวดเดิมใหม่ และไม่เพิ่มซ้ำถ้ามี id นั้นอยู่แล้ว
+async function addNewDefaults(fromV) {
+  for (const d of DEFAULT_CATS) {
+    if (!(d.since > fromV) || cats.some((c) => c.id === d.id)) continue;
+    cats.sort((a, b) => a.order - b.order);
+    let prev = null;
+    for (let i = DEFAULT_CATS.indexOf(d) - 1; i >= 0 && !prev; i--) prev = cats.find((c) => c.id === DEFAULT_CATS[i].id) || null;
+    let order;
+    if (prev) {
+      const next = cats[cats.indexOf(prev) + 1];
+      order = next ? (prev.order + next.order) / 2 : prev.order + 1;
+    } else {
+      order = (cats[0] ? cats[0].order : 1) - 1;
+    }
+    const rec = catRecord(d, order);
+    await run(CT, 'readwrite', (s) => s.put(rec));
+    cats.push(rec);
+  }
+}
+
+async function ensureVisible() {
+  for (const type of ['expense', 'income']) {
+    const list = cats.filter((c) => c.type === type);
+    if (list.length && !list.some((c) => !c.hidden)) {
+      list[0].hidden = false;
+      await run(CT, 'readwrite', (s) => s.put(list[0]));
+    }
+  }
+  rebuildCats();
+}
+
+async function afterCatChange() {
+  rebuildCats();
+  buildBudgetInputs();
+  refreshBudgetInputs();
+  renderCategories();
+  render();
 }
 
 // ---------- Recurring ----------
@@ -375,7 +583,6 @@ function renderRecurring() {
     const toggle = el('button', { type: 'button', className: 'rec-toggle', textContent: r.active ? '⏸' : '▶', title: r.active ? 'หยุดชั่วคราว' : 'เปิดใช้งานต่อ' });
     toggle.addEventListener('click', async () => {
       r.active = !r.active;
-      // เปิดใหม่: เริ่มสร้างตั้งแต่เดือนหน้า ไม่ย้อนสร้างเดือนที่ข้ามไป
       if (r.active) r.lastMonth = toISO(new Date()).slice(0, 7);
       await run(RC, 'readwrite', (s) => s.put(r));
       renderRecurring();
@@ -392,7 +599,7 @@ function renderRecCats() {
 }
 function setRecType(type) {
   rform.type = type;
-  if (!isCatOfType(rform.category, type)) rform.category = CATEGORIES[type][0].id;
+  if (!pickable(rform.category, type, !!rform.id)) rform.category = defaultCat(type);
   document.querySelectorAll('#rSeg button').forEach((b) => b.classList.toggle('active', b.dataset.rtype === type));
   renderRecCats();
 }
@@ -404,25 +611,108 @@ function openRecSheet(r) {
   const today = new Date();
   $('rDay').value = r ? r.day : today.getDate();
   $('rStart').value = r ? r.startDate : toISO(today);
-  $('rStart').disabled = !!r; // วันเริ่มแก้ไม่ได้ เพื่อไม่ให้สร้างรายการซ้ำ/ย้อนหลังโดยไม่ตั้งใจ
+  $('rStart').disabled = !!r;
   $('rDelete').hidden = !r;
   setRecType(rform.type);
   rsheet.showModal();
 }
 
+// ---------- Quick-add presets ----------
+const presetLabel = (p) => p.note || findCat(p.category).name;
+
+function renderQuick() {
+  $('quick').hidden = !presets.length;
+  const row = $('quickRow');
+  row.replaceChildren();
+  for (const p of presets) {
+    const c = findCat(p.category);
+    const b = el('button', { type: 'button', className: 'quick-chip ' + p.type, textContent: `${c.icon} ${presetLabel(p)} ${money(p.amount)}` });
+    b.addEventListener('click', () => addFromPreset(p));
+    row.append(b);
+  }
+}
+
+async function addFromPreset(p) {
+  const rec = {
+    id: newId(), type: p.type, amount: p.amount, category: p.category,
+    date: toISO(new Date()), note: p.note || '', createdAt: Date.now(),
+  };
+  await run(TX, 'readwrite', (s) => s.put(rec));
+  all.push(rec);
+  viewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  clearRange();
+  render();
+  toast(budgetWarning(rec) || `เพิ่ม ${presetLabel(p)} ${money(p.amount)} แล้ว`, {
+    label: 'เลิกทำ',
+    fn: async () => {
+      await run(TX, 'readwrite', (s) => s.delete(rec.id));
+      all = all.filter((t) => t.id !== rec.id);
+      render();
+    },
+  });
+}
+
+function renderPresets() {
+  const box = $('presetList');
+  box.replaceChildren();
+  if (!presets.length) {
+    box.append(el('div', { className: 'empty small', textContent: 'ยังไม่มีปุ่มลัด' }));
+    return;
+  }
+  for (const p of presets) {
+    const c = findCat(p.category);
+    const info = el('div', { className: 'item static' },
+      el('div', { className: 'ico', textContent: c.icon }),
+      el('div', { className: 'meta' }, el('b', { textContent: presetLabel(p) }), el('small', { textContent: c.name })),
+      el('div', { className: 'amt ' + p.type, textContent: (p.type === 'income' ? '+' : '−') + money(p.amount) }));
+    const del = el('button', { type: 'button', className: 'rec-toggle', textContent: '✕', title: 'ลบปุ่มลัด' });
+    del.addEventListener('click', async () => {
+      await run(PS, 'readwrite', (s) => s.delete(p.id));
+      presets = presets.filter((x) => x.id !== p.id);
+      renderPresets();
+      toast('ลบปุ่มลัดแล้ว');
+    });
+    box.append(el('div', { className: 'rec-row' }, info, del));
+  }
+}
+
 // ---------- Backup / restore ----------
-function download(filename, mime, text) {
+function triggerDownload(filename, mime, text) {
   const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: mime })), download: filename });
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+// บนมือถือใช้เมนูแชร์ (บันทึกลง Drive/Files ได้) ถ้าไม่รองรับใช้ดาวน์โหลดปกติ
+// คืน true เมื่อไฟล์ถูกส่งออกจริง (ไม่ใช่ผู้ใช้กดยกเลิก)
+async function saveFile(filename, mime, text) {
+  try {
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare) {
+      const file = new File([text], filename, { type: mime });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return true;
+      }
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return false;
+  }
+  triggerDownload(filename, mime, text);
+  return true;
+}
 const stamp = () => toISO(new Date());
 
-function exportJson() {
-  const data = { app: 'expense-tracker', version: 2, exportedAt: new Date().toISOString(), transactions: all, budgets, recurring };
-  download(`expense-backup-${stamp()}.json`, 'application/json', JSON.stringify(data, null, 2));
+async function exportJson() {
+  const data = {
+    app: 'expense-tracker', version: 3, exportedAt: new Date().toISOString(),
+    transactions: all, budgets, recurring, categories: cats, presets,
+  };
+  const ok = await saveFile(`expense-backup-${stamp()}.json`, 'application/json', JSON.stringify(data, null, 2));
+  if (!ok) return;
+  ls.set('lastBackupAt', String(Date.now()));
+  renderBackupInfo();
+  renderBanner();
   toast('สำรองข้อมูลแล้ว');
 }
 
@@ -431,22 +721,24 @@ function csvCell(v) {
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // กัน formula injection ใน Excel
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
-function exportCsv() {
+async function exportCsv() {
   const rows = [['วันที่', 'ประเภท', 'หมวดหมู่', 'จำนวนเงิน', 'โน้ต']];
   for (const t of [...all].sort(byNewest)) rows.push([t.date, t.type === 'income' ? 'รายรับ' : 'รายจ่าย', findCat(t.category).name, t.amount, t.note || '']);
   const text = '﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
-  download(`expense-${stamp()}.csv`, 'text/csv;charset=utf-8', text);
-  toast('ส่งออก CSV แล้ว');
+  if (await saveFile(`expense-${stamp()}.csv`, 'text/csv;charset=utf-8', text)) toast('ส่งออก CSV แล้ว');
 }
 
-function normalizeTx(r) {
+const validDate = (s) => typeof s === 'string' && DATE_RE.test(s) && !isNaN(new Date(s + 'T00:00:00'));
+const validId = (s) => typeof s === 'string' && s.length > 0 && s.length <= 64;
+
+function normalizeTx(r, list = ALL_CATS) {
   if (!r || typeof r !== 'object') return null;
   const amount = Number(r.amount);
-  if (typeof r.id !== 'string' || !r.id || r.id.length > 64) return null;
+  if (!validId(r.id)) return null;
   if (r.type !== 'income' && r.type !== 'expense') return null;
   if (!(amount > 0) || !isFinite(amount)) return null;
-  if (typeof r.date !== 'string' || !DATE_RE.test(r.date) || isNaN(new Date(r.date + 'T00:00:00'))) return null;
-  if (!isCatOfType(r.category, r.type)) return null;
+  if (!validDate(r.date)) return null;
+  if (!isCatOfType(r.category, r.type, list)) return null;
   return {
     id: r.id,
     type: r.type,
@@ -459,21 +751,50 @@ function normalizeTx(r) {
   };
 }
 
-function normalizeRecurring(r) {
+function normalizeRecurring(r, list = ALL_CATS) {
   if (!r || typeof r !== 'object') return null;
   const amount = Number(r.amount);
   const day = Number(r.day);
-  if (typeof r.id !== 'string' || !r.id || r.id.length > 64) return null;
+  if (!validId(r.id)) return null;
   if (r.type !== 'income' && r.type !== 'expense') return null;
   if (!(amount > 0) || !isFinite(amount)) return null;
   if (!Number.isInteger(day) || day < 1 || day > 31) return null;
-  if (typeof r.startDate !== 'string' || !DATE_RE.test(r.startDate) || isNaN(new Date(r.startDate + 'T00:00:00'))) return null;
-  if (!isCatOfType(r.category, r.type)) return null;
+  if (!validDate(r.startDate)) return null;
+  if (!isCatOfType(r.category, r.type, list)) return null;
   return {
     id: r.id, type: r.type, amount: Math.round(amount * 100) / 100, category: r.category, day,
     startDate: r.startDate,
     lastMonth: typeof r.lastMonth === 'string' && /^\d{4}-\d{2}$/.test(r.lastMonth) ? r.lastMonth : '',
     active: r.active !== false,
+    note: typeof r.note === 'string' ? r.note.slice(0, 100) : '',
+  };
+}
+
+function normalizeCategory(r, idx) {
+  if (!r || typeof r !== 'object') return null;
+  if (!validId(r.id)) return null;
+  if (r.type !== 'income' && r.type !== 'expense') return null;
+  const name = typeof r.name === 'string' ? r.name.trim().slice(0, 30) : '';
+  const icon = typeof r.icon === 'string' ? r.icon.trim().slice(0, 8) : '';
+  if (!name || !icon) return null;
+  return {
+    id: r.id, type: r.type, name, icon,
+    color: typeof r.color === 'string' && COLOR_RE.test(r.color) ? r.color : '#94a3b8',
+    hidden: r.hidden === true,
+    fav: r.fav === true,
+    order: Number.isFinite(r.order) ? r.order : 1000 + idx,
+  };
+}
+
+function normalizePreset(r, list = ALL_CATS) {
+  if (!r || typeof r !== 'object') return null;
+  const amount = Number(r.amount);
+  if (!validId(r.id)) return null;
+  if (r.type !== 'income' && r.type !== 'expense') return null;
+  if (!(amount > 0) || !isFinite(amount)) return null;
+  if (!isCatOfType(r.category, r.type, list)) return null;
+  return {
+    id: r.id, type: r.type, amount: Math.round(amount * 100) / 100, category: r.category,
     note: typeof r.note === 'string' ? r.note.slice(0, 100) : '',
   };
 }
@@ -486,40 +807,67 @@ async function importJson(file) {
   } catch {
     return toast('ไฟล์ไม่ใช่ JSON ที่ถูกต้อง');
   }
+  const obj = data && !Array.isArray(data) ? data : null;
   const rawTx = Array.isArray(data) ? data : data && data.transactions;
   if (!Array.isArray(rawTx)) return toast('ไม่พบข้อมูลรายการในไฟล์');
-  const recs = rawTx.map(normalizeTx).filter(Boolean);
+
+  // หมวดหมู่จากไฟล์ต้องมาก่อน เพื่อใช้ตรวจรายการอื่น ๆ
+  const newCats = (obj && Array.isArray(obj.categories) ? obj.categories : []).map(normalizeCategory).filter(Boolean);
+  const catMap = new Map(ALL_CATS.map((c) => [c.id, c]));
+  newCats.forEach((c) => catMap.set(c.id, c));
+  const merged = [...catMap.values()];
+
+  const recs = rawTx.map((r) => normalizeTx(r, merged)).filter(Boolean);
   const skipped = rawTx.length - recs.length;
   const known = new Set(all.map((t) => t.id));
   const updates = recs.filter((r) => known.has(r.id)).length;
   const newBudgets = {};
-  if (data && !Array.isArray(data) && data.budgets && typeof data.budgets === 'object') {
-    for (const c of CATEGORIES.expense) {
-      const v = Number(data.budgets[c.id]);
+  if (obj && obj.budgets && typeof obj.budgets === 'object') {
+    for (const c of merged.filter((x) => x.type === 'expense')) {
+      const v = Number(obj.budgets[c.id]);
       if (v > 0 && isFinite(v)) newBudgets[c.id] = v;
     }
   }
-  const recRaw = data && !Array.isArray(data) && Array.isArray(data.recurring) ? data.recurring : [];
-  const recRecs = recRaw.map(normalizeRecurring).filter(Boolean);
+  const recRecs = (obj && Array.isArray(obj.recurring) ? obj.recurring : []).map((r) => normalizeRecurring(r, merged)).filter(Boolean);
+  const presetRecs = (obj && Array.isArray(obj.presets) ? obj.presets : []).map((r) => normalizePreset(r, merged)).filter(Boolean);
+
+  const extra = [
+    Object.keys(newBudgets).length && `งบประมาณ ${Object.keys(newBudgets).length} หมวด`,
+    recRecs.length && `รายการประจำ ${recRecs.length} รายการ`,
+    newCats.length && `หมวดหมู่ ${newCats.length} หมวด`,
+    presetRecs.length && `ปุ่มลัด ${presetRecs.length} ปุ่ม`,
+  ].filter(Boolean);
+  if (!recs.length && !extra.length) return toast('ไม่มีรายการที่นำเข้าได้');
   const msg = `นำเข้า ${recs.length} รายการ (ใหม่ ${recs.length - updates}, ทับของเดิม ${updates})` +
     (skipped ? `, ข้าม ${skipped} รายการที่ข้อมูลไม่ถูกต้อง` : '') +
-    (Object.keys(newBudgets).length ? `\nและงบประมาณ ${Object.keys(newBudgets).length} หมวด` : '') +
-    (recRecs.length ? `\nและรายการประจำ ${recRecs.length} รายการ` : '') + '\n\nยืนยัน?';
-  if (!recs.length && !recRecs.length && !Object.keys(newBudgets).length) return toast('ไม่มีรายการที่นำเข้าได้');
+    (extra.length ? `\nและ ${extra.join(', ')}` : '') + '\n\nยืนยัน?';
   if (!confirm(msg)) return;
 
+  if (newCats.length) {
+    await run(CT, 'readwrite', (s) => { newCats.forEach((c) => s.put(c)); });
+    cats = await run(CT, 'readonly', (s) => s.getAll());
+    rebuildCats();
+    await ensureVisible();
+  }
   await run(TX, 'readwrite', (s) => { recs.forEach((r) => s.put(r)); });
   if (recRecs.length) {
     await run(RC, 'readwrite', (s) => { recRecs.forEach((r) => s.put(r)); });
     recurring = await run(RC, 'readonly', (s) => s.getAll());
-    renderRecurring();
+  }
+  if (presetRecs.length) {
+    await run(PS, 'readwrite', (s) => { presetRecs.forEach((r) => s.put(r)); });
+    presets = await run(PS, 'readonly', (s) => s.getAll());
   }
   for (const [category, amount] of Object.entries(newBudgets)) {
     await run(BG, 'readwrite', (s) => s.put({ category, amount }));
     budgets[category] = amount;
   }
   all = await run(TX, 'readonly', (s) => s.getAll());
+  buildBudgetInputs();
   refreshBudgetInputs();
+  renderCategories();
+  renderPresets();
+  renderRecurring();
   toast(`นำเข้าแล้ว ${recs.length} รายการ`);
 }
 
@@ -528,30 +876,47 @@ const sheet = $('sheet');
 
 function drawCats(wrap, type, selected, onPick) {
   wrap.replaceChildren();
-  for (const c of CATEGORIES[type]) {
+  const list = ALL_CATS.filter((x) => x.type === type && (!x.hidden || x.id === selected));
+  const favs = list.filter((c) => c.fav);
+  const rest = list.filter((c) => !c.fav);
+  const addBtn = (c) => {
     const b = el('button', { type: 'button', className: 'cat' + (c.id === selected ? ' active' : '') },
       el('i', { textContent: c.icon }), document.createTextNode(c.name));
     b.addEventListener('click', () => onPick(c.id));
     wrap.append(b);
-  }
+  };
+  // มีทั้งหมวดที่ใช้บ่อยและหมวดอื่น ค่อยแสดงหัวข้อแยกกลุ่ม
+  if (favs.length && rest.length) wrap.append(el('div', { className: 'cats-label', textContent: '⭐ ใช้บ่อย' }));
+  favs.forEach(addBtn);
+  if (favs.length && rest.length) wrap.append(el('div', { className: 'cats-label', textContent: 'หมวดอื่น' }));
+  rest.forEach(addBtn);
 }
 function renderCats() {
   drawCats($('cats'), form.type, form.category, (id) => { form.category = id; renderCats(); });
 }
 function setType(type) {
   form.type = type;
-  if (!isCatOfType(form.category, type)) form.category = CATEGORIES[type][0].id;
-  document.querySelectorAll('.seg button').forEach((b) => b.classList.toggle('active', b.dataset.type === type));
+  if (!pickable(form.category, type, !!form.id)) form.category = defaultCat(type);
+  document.querySelectorAll('.seg button[data-type]').forEach((b) => b.classList.toggle('active', b.dataset.type === type));
   renderCats();
+}
+function lastCat(type) {
+  try { return (JSON.parse(ls.get('lastCat') || '{}') || {})[type] || null; } catch { return null; }
 }
 function openSheet(t) {
   form = { id: t ? t.id : null, type: t ? t.type : 'expense', category: t ? t.category : null, createdAt: t ? t.createdAt : null };
+  if (!t) {
+    const lc = lastCat(form.type);
+    form.category = lc && pickable(lc, form.type, false) ? lc : null;
+  }
   $('sheetTitle').textContent = t ? 'แก้ไขรายการ' : 'เพิ่มรายการ';
   $('amount').value = t ? String(t.amount) : '';
   $('note').value = t ? t.note || '' : '';
   const today = new Date();
   $('date').value = t ? t.date : monthKey(today) === monthKey(viewMonth) ? toISO(today) : toISO(viewMonth);
   $('deleteBtn').hidden = !t;
+  $('presetRow').hidden = !!t;
+  $('savePreset').checked = false;
   setType(form.type);
   sheet.showModal();
   if (!t) setTimeout(() => $('amount').focus(), 50);
@@ -561,7 +926,12 @@ function openSheet(t) {
 $('fab').addEventListener('click', () => openSheet(null));
 $('closeBtn').addEventListener('click', () => sheet.close());
 sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
-document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => setType(b.dataset.type)));
+document.querySelectorAll('.seg button[data-type]').forEach((b) => b.addEventListener('click', () => {
+  // สลับประเภทแล้วใช้หมวดที่ใช้ล่าสุดของประเภทนั้น
+  const lc = lastCat(b.dataset.type);
+  if (!form.id) form.category = lc && pickable(lc, b.dataset.type, false) ? lc : null;
+  setType(b.dataset.type);
+}));
 document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
 
 function shiftMonth(delta) {
@@ -571,6 +941,13 @@ function shiftMonth(delta) {
 }
 $('prev').addEventListener('click', () => shiftMonth(-1));
 $('next').addEventListener('click', () => shiftMonth(1));
+
+// banner
+$('bannerNow').addEventListener('click', exportJson);
+$('bannerLater').addEventListener('click', () => {
+  ls.set('backupSnoozeUntil', String(Date.now() + 3 * DAY));
+  renderBanner();
+});
 
 // filters
 $('search').addEventListener('input', (e) => { filter.q = e.target.value; render(); });
@@ -593,7 +970,7 @@ $('from').addEventListener('change', (e) => { filter.from = e.target.value; rend
 $('to').addEventListener('change', (e) => { filter.to = e.target.value; render(); });
 $('rangeClear').addEventListener('click', () => { clearRange(); render(); });
 
-// save / delete
+// save / delete transaction
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const amount = parseFloat($('amount').value.replace(/,/g, ''));
@@ -602,6 +979,7 @@ $('form').addEventListener('submit', async (e) => {
     $('amount').focus();
     return;
   }
+  const wasNew = !form.id;
   const rec = {
     id: form.id || newId(),
     type: form.type,
@@ -614,12 +992,32 @@ $('form').addEventListener('submit', async (e) => {
   await run(TX, 'readwrite', (s) => s.put(rec));
   const i = all.findIndex((t) => t.id === rec.id);
   if (i >= 0) all[i] = rec; else all.push(rec);
+
+  // จำหมวดที่ใช้ล่าสุด
+  let lc = {};
+  try { lc = JSON.parse(ls.get('lastCat') || '{}') || {}; } catch { /* ignore */ }
+  lc[rec.type] = rec.category;
+  ls.set('lastCat', JSON.stringify(lc));
+
+  let presetMsg = '';
+  if (wasNew && $('savePreset').checked) {
+    const dup = presets.some((p) => p.type === rec.type && p.amount === rec.amount && p.category === rec.category && (p.note || '') === rec.note);
+    if (dup) presetMsg = ' (มีปุ่มลัดนี้แล้ว)';
+    else if (presets.length >= 20) presetMsg = ' (ปุ่มลัดเต็ม 20 ปุ่ม)';
+    else {
+      const p = { id: newId(), type: rec.type, amount: rec.amount, category: rec.category, note: rec.note };
+      await run(PS, 'readwrite', (s) => s.put(p));
+      presets.push(p);
+      presetMsg = ' และเพิ่มปุ่มลัดแล้ว';
+    }
+  }
+
   const [y, m] = rec.date.split('-').map(Number);
   viewMonth = new Date(y, m - 1, 1);
   clearRange();
   sheet.close();
   render();
-  toast(budgetWarning(rec) || 'บันทึกแล้ว');
+  toast(budgetWarning(rec) || 'บันทึกแล้ว' + presetMsg);
 });
 
 $('deleteBtn').addEventListener('click', async () => {
@@ -629,6 +1027,51 @@ $('deleteBtn').addEventListener('click', async () => {
   sheet.close();
   render();
   toast('ลบแล้ว');
+});
+
+// categories
+document.querySelectorAll('[data-addcat]').forEach((b) => b.addEventListener('click', () => openCatSheet(b.dataset.addcat, null)));
+$('cClose').addEventListener('click', () => csheet.close());
+csheet.addEventListener('click', (e) => { if (e.target === csheet) csheet.close(); });
+
+$('cForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('cName').value.trim();
+  const icon = $('cIcon').value.trim();
+  if (!name || !icon) { toast('กรุณาใส่ไอคอนและชื่อหมวด'); return; }
+  const existing = cats.find((c) => c.id === cform.id);
+  const hidden = $('cHidden').checked;
+  const othersVisible = cats.filter((c) => c.type === cform.type && !c.hidden && c.id !== cform.id).length;
+  if (hidden && !othersVisible) { toast('ต้องมีหมวดที่แสดงอยู่อย่างน้อย 1 หมวด'); return; }
+  if (cats.some((c) => c.type === cform.type && c.id !== cform.id && c.name === name) &&
+      !confirm('มีหมวดชื่อนี้อยู่แล้ว ต้องการใช้ชื่อซ้ำหรือไม่?')) return;
+  const rec = {
+    id: existing ? existing.id : 'c-' + newId().replace(/-/g, '').slice(0, 12),
+    type: cform.type, name: name.slice(0, 30), icon: icon.slice(0, 8), color: cform.color, hidden,
+    fav: $('cFav').checked && !hidden,
+    order: existing ? existing.order : Math.max(-1, ...cats.map((c) => c.order)) + 1,
+  };
+  await run(CT, 'readwrite', (s) => s.put(rec));
+  const i = cats.findIndex((c) => c.id === rec.id);
+  if (i >= 0) cats[i] = rec; else cats.push(rec);
+  csheet.close();
+  await afterCatChange();
+  toast('บันทึกหมวดหมู่แล้ว');
+});
+
+$('cDelete').addEventListener('click', async () => {
+  const id = cform.id;
+  if (!id) return;
+  const used = all.some((t) => t.category === id) || recurring.some((r) => r.category === id) || presets.some((p) => p.category === id);
+  if (used) { toast('ลบไม่ได้ เพราะมีรายการใช้หมวดนี้อยู่ — ใช้ซ่อนแทนได้'); return; }
+  if (!cats.some((c) => c.type === cform.type && !c.hidden && c.id !== id)) { toast('ต้องมีหมวดที่แสดงอยู่อย่างน้อย 1 หมวด'); return; }
+  if (!confirm('ลบหมวดหมู่นี้?')) return;
+  await run(CT, 'readwrite', (s) => s.delete(id));
+  if (budgets[id]) { delete budgets[id]; await run(BG, 'readwrite', (s) => s.delete(id)); }
+  cats = cats.filter((c) => c.id !== id);
+  csheet.close();
+  await afterCatChange();
+  toast('ลบหมวดหมู่แล้ว');
 });
 
 // recurring
@@ -686,19 +1129,34 @@ $('importFile').addEventListener('change', async (e) => {
 
 // ---------- Init ----------
 (async function init() {
-  buildBudgetInputs();
   try {
     db = await openDB();
+    cats = await run(CT, 'readonly', (s) => s.getAll());
+    if (!cats.length) {
+      cats = freshCats();
+      await run(CT, 'readwrite', (s) => { cats.forEach((c) => s.put(c)); });
+    } else {
+      const seeded = Number(ls.get('catsSeedV')) || 1;
+      if (seeded < SEED_VERSION) await addNewDefaults(seeded);
+    }
+    ls.set('catsSeedV', String(SEED_VERSION));
+    rebuildCats();
     all = await run(TX, 'readonly', (s) => s.getAll());
     for (const b of await run(BG, 'readonly', (s) => s.getAll())) budgets[b.category] = b.amount;
     recurring = await run(RC, 'readonly', (s) => s.getAll());
+    presets = await run(PS, 'readonly', (s) => s.getAll());
+    await ensureVisible();
+    if (!ls.get('firstUseAt')) ls.set('firstUseAt', String(all.length ? Math.min(...all.map((t) => t.createdAt || Date.now())) : Date.now()));
     const n = await generateRecurring();
     if (n) toast(`เพิ่มรายการประจำ ${n} รายการ`);
   } catch (err) {
     console.error(err);
+    if (!cats.length) { cats = freshCats(); rebuildCats(); }
     toast('เปิดฐานข้อมูลไม่ได้');
   }
+  buildBudgetInputs();
   render();
+  updateStorageInfo();
   // เปิดแอปค้างข้ามวัน: ตรวจรายการประจำอีกครั้งเมื่อกลับมาที่หน้าจอ
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState !== 'visible' || !db) return;
