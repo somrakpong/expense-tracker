@@ -231,7 +231,7 @@
     'นำเข้าจะแทนที่ข้อมูลปัจจุบันทั้งหมด ดำเนินการต่อ?': 'Importing will replace all current data. Continue?',
     'ไฟล์ไม่ถูกต้อง': 'Invalid file',
     'นำเข้าทริปจาก Markdown (.md)': 'Import trip from Markdown (.md)',
-    'ไม่พบตารางงบประมาณในไฟล์ Markdown (ต้องมีตารางที่มีคอลัมน์ "บาท")': 'No budget table found in the Markdown file (it needs a table with a "บาท" (baht) column)',
+    'ไม่พบตารางงบประมาณในไฟล์ Markdown (ดูรูปแบบใน data/TEMPLATE.md)': 'No budget table found in the Markdown file (see the format in data/TEMPLATE.md)',
     'ตั๋ว/แพ็กเกจ': 'Tickets/Packages',
     'ของใช้': 'Supplies',
     'สื่อสาร': 'Communication',

@@ -34,3 +34,47 @@ test('ไฟล์เล็กๆ ที่เขียนเอง', () => {
   assert.equal(t.items.length, 1);
   assert.equal(t.ceiling, 2400);
 });
+
+const summary = readFileSync(new URL('../trip-planner/data/tokyo-trip-summary.md', import.meta.url), 'utf8');
+test('แบบ A: ไฟล์สรุปทริปละเอียด', () => {
+  const t = parseTripMd(summary);
+  assert.equal(t.name, 'ทริปโตเกียว 6–11 พ.ย. 2569');
+  assert.equal(t.dest, 'Tokyo, Japan');
+  assert.equal(t.start, '2026-11-06');
+  assert.equal(t.end, '2026-11-11');
+  assert.equal(t.ceiling, 75000);
+  assert.equal(t.rate, 0.214);
+  assert.equal(t.type, 'intl');
+  assert.equal(t.items.length, 22);
+  assert.ok(t.items.every((i) => i.paid));
+  const thb = t.items.filter((i) => i.cur === 'THB').reduce((s, i) => s + i.amount, 0);
+  const jpy = t.items.filter((i) => i.cur === 'JPY').reduce((s, i) => s + i.amount, 0);
+  assert.equal(thb, 34063);
+  assert.equal(jpy, 121180);
+  assert.equal(t.plan.length, 14);
+  assert.equal(t.plan[0].date, '2026-11-06');
+  assert.ok(t.notes.split('\n').length >= 8);
+});
+test('แบบ A: ไฟล์ TEMPLATE นำเข้าได้ และไม่เอาคำอธิบายมาเป็นบันทึก', () => {
+  const t = parseTripMd(readFileSync(new URL('../trip-planner/data/TEMPLATE.md', import.meta.url), 'utf8'));
+  assert.equal(t.items.length, 2);
+  assert.equal(t.items[0].paid, true);
+  assert.equal(t.items[1].paid, false);
+  assert.equal(t.items[1].cur, 'JPY');
+  assert.equal(t.plan.length, 1);
+  assert.ok(!/คำอธิบาย/.test(t.notes));
+});
+
+test('แบบ A: ทริป AFA Singapore', () => {
+  const t = parseTripMd(readFileSync(new URL('../trip-planner/data/afasg26-singapore.md', import.meta.url), 'utf8'));
+  assert.equal(t.name, 'AFA Singapore 2026');
+  assert.equal(t.dest, 'Singapore');
+  assert.equal(t.start, '2026-11-29');
+  assert.equal(t.end, '2026-11-30');
+  assert.equal(t.ceiling, 36270);
+  assert.equal(t.items.length, 9);
+  assert.equal(Math.round(t.items.reduce((s, i) => s + i.amount, 0) * 100) / 100, 36251.82);
+  assert.equal(t.items.find((i) => /Bugis/.test(i.name)).cat, 'ที่พัก');
+  assert.equal(t.plan.length, 15);
+  assert.equal(t.plan.at(-1).date, '2026-11-30');
+});

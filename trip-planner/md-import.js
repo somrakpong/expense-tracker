@@ -49,8 +49,85 @@
     return ['', ''];
   }
 
+  // ---------- แบบ A: รูปแบบที่กำหนด (ดู data/TEMPLATE.md) ----------
+  const CATS = ['เดินทาง', 'ที่พัก', 'ตั๋ว/แพ็กเกจ', 'ของใช้', 'สื่อสาร', 'กิน/ช้อปปิ้ง', 'อื่นๆ'];
+  const col = (header, re) => header.findIndex((c) => re.test(c));
+  const num = (s) => { const m = String(s || '').replace(/,/g, '').match(/\d+(?:\.\d+)?/); return m ? +m[0] : NaN; };
+  const isoDate = (s) => { const m = String(s || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? iso(+m[1], +m[2], +m[3]) : ''; };
+
+  function parseStructured(lines, fileName) {
+    // แบ่งเป็นส่วนตามหัวข้อ ## (ส่วนแรกคือหัวเรื่อง + ข้อมูลทริป)
+    const sections = [{ title: '', lines: [] }];
+    for (const l of lines) {
+      const m = l.match(/^##\s+(.+)/);
+      if (m) sections.push({ title: m[1].trim(), lines: [] });
+      else sections.at(-1).lines.push(l);
+    }
+    const sec = (re) => sections.find((s) => s.title && re.test(s.title));
+    const budget = sec(/งบประมาณ|budget/i), plan = sec(/แผน|plan|itinerary/i), notesSec = sec(/บันทึก|หมายเหตุ|notes/i);
+
+    const meta = {};
+    for (const l of sections[0].lines) {
+      const m = l.match(/^\s*[-*]\s*\**([^:：*]+?)\**\s*[:：]\s*\**(.+?)\**\s*$/);
+      if (m) meta[m[1].trim().toLowerCase()] = m[2].trim();
+    }
+    const get = (...keys) => { for (const k of keys) if (meta[k] !== undefined) return meta[k]; return ''; };
+
+    const bt = findTables(budget.lines)[0];
+    if (!bt) throw new Error('no-table');
+    const h = bt.header;
+    const iName = Math.max(0, col(h, /รายการ|ชื่อ|item|name/i)), iAmt = col(h, /จำนวนเงิน|amount|ราคา|price/i);
+    const iCur = col(h, /สกุล|currency/i), iCat = col(h, /หมวด|category/i), iSt = col(h, /สถานะ|status/i), iNote = col(h, /หมายเหตุ|note/i);
+    if (iAmt < 0) throw new Error('no-table');
+    const items = [];
+    for (const r of bt.rows) {
+      const name = clean(r[iName] || ''), amount = num(r[iAmt]);
+      if (!name || !(amount >= 0) || Number.isNaN(amount) || /^(รวม|total|sum)/i.test(name)) continue;
+      const cur = /jpy|เยน|¥|円/i.test(r[iCur] || '') ? 'JPY' : 'THB';
+      const cat = clean(r[iCat] || '');
+      items.push({
+        id: uid(), cat: CATS.includes(cat) ? cat : category(name + ' ' + cat), name: name.slice(0, 120), amount, cur,
+        paid: /✅|^\s*(จ่ายแล้ว|ซื้อแล้ว|paid|yes|true|1)\s*$/i.test(r[iSt] || ''), note: clean(r[iNote] || '').slice(0, 200),
+      });
+    }
+    if (!items.length) throw new Error('no-items');
+
+    const planRows = [];
+    const pt = plan && findTables(plan.lines)[0];
+    if (pt) {
+      const c = { d: col(pt.header, /วันที่|date/i), t: col(pt.header, /เวลา|time/i), a: col(pt.header, /กิจกรรม|activity|title/i), p: col(pt.header, /สถานที่|place/i), n: col(pt.header, /หมายเหตุ|note/i) };
+      for (const r of pt.rows) {
+        const title = clean(r[c.a] || '');
+        if (title) planRows.push({ id: uid(), date: isoDate(r[c.d]), time: (r[c.t] || '').trim(), title, place: clean(r[c.p] || ''), note: clean(r[c.n] || '') });
+      }
+    }
+
+    const range = get('วันที่', 'dates', 'date').match(/\d{4}-\d{1,2}-\d{1,2}/g) || [];
+    const sumTHB = items.reduce((s, i) => s + i.amount * (i.cur === 'JPY' ? +get('เรท', 'rate') || 0.213 : 1), 0);
+    const kind = get('ประเภท', 'type');
+    const rate = num(get('เรท', 'rate'));
+    const notes = (notesSec ? notesSec.lines : []).map((l) => l.replace(/\s+$/, '')).filter((l) => l.trim() && !/^---/.test(l.trim()))
+      .map((l) => (/^\s*[-*]\s/.test(l) ? '- ' + clean(l.replace(/^\s*[-*]\s+/, '')) : clean(l))).join('\n');
+    const h1 = clean((lines.find((l) => /^#\s+/.test(l)) || '').replace(/^#\s+/, ''));
+    return {
+      id: uid(),
+      type: /ในประเทศ|dom/i.test(kind) ? 'dom' : /ต่างประเทศ|intl/i.test(kind) || items.some((i) => i.cur === 'JPY') ? 'intl' : 'dom',
+      name: (h1 || fileName.replace(/\.[^.]+$/, '') || 'ทริปใหม่').slice(0, 60), dest: get('จุดหมาย', 'destination', 'dest'),
+      start: isoDate(range[0]), end: isoDate(range[1] || range[0]),
+      ceiling: num(get('เพดานงบ', 'เพดาน', 'ceiling')) || Math.round(sumTHB), rate: rate > 0 ? rate : 0.213,
+      items, plan: planRows, notes,
+    };
+  }
+
   function parseTripMd(text, fileName = '') {
-    const lines = text.replace(/\r\n?/g, '\n').split('\n');
+    const lines = text.replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n');
+    if (lines.some((l) => /^##\s+(งบประมาณ|budget)/i.test(l))) return parseStructured(lines, fileName);
+    return parseFreeform(lines, fileName);
+  }
+
+  // ---------- แบบ B: ไฟล์อิสระ เดาจากตารางแรกที่มีคอลัมน์ "บาท" ----------
+  function parseFreeform(lines, fileName) {
+    const text = lines.join('\n');
     const bahtCol = (t) => t.header.findIndex((c) => /บาท|฿|thb|baht/i.test(c));
     const table = findTables(lines).find((t) => bahtCol(t) >= 0 && t.rows.some((r) => /\d/.test(r[bahtCol(t)] || '')));
     if (!table) throw new Error('no-table');

@@ -276,7 +276,7 @@ function importMd(e) {
     const trip = parseTripMd(txt, file.name);
     if (!confirm(`เพิ่มทริป "${trip.name}" (${trip.items.length} รายการ) จากไฟล์ Markdown?`)) return;
     state.trips.push(trip); route.trip = trip.id; save(); render(); dlg.close();
-  }).catch(() => alert('ไม่พบตารางงบประมาณในไฟล์ Markdown (ต้องมีตารางที่มีคอลัมน์ "บาท")')).finally(() => { e.target.value = ''; });
+  }).catch(() => alert('ไม่พบตารางงบประมาณในไฟล์ Markdown (ดูรูปแบบใน data/TEMPLATE.md)')).finally(() => { e.target.value = ''; });
 }
 
 // ---------- sync adapter ----------

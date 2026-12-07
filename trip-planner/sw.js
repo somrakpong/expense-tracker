@@ -1,4 +1,4 @@
-const CACHE = 'trip-planner-v10';
+const CACHE = 'trip-planner-v11';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './md-import.js', './manifest.json', './icon.svg',
   '../shared/sync.js', '../shared/sync-core.js', '../shared/firebase-config.js', '../shared/i18n.js'];
 
