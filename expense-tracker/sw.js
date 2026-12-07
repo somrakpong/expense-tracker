@@ -1,4 +1,4 @@
-const CACHE = 'expense-tracker-v11';
+const CACHE = 'expense-tracker-v12';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon.svg',
   '../shared/sync.js', '../shared/sync-core.js', '../shared/firebase-config.js'];
 

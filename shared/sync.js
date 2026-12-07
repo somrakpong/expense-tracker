@@ -105,6 +105,26 @@ function showGate() {
 }
 function hideGate() { if (gate) { gate.remove(); gate = null; } }
 
+// แถบบัญชีบนสุดของทุกหน้า: แสดงอีเมลที่ login อยู่ และปุ่มออกจากระบบ
+let bar = null;
+function drawBar() {
+  if (!user) { if (bar) { bar.remove(); bar = null; } return; }
+  if (!bar || !bar.isConnected) {
+    bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 12px;background:#0b1f2a;color:#cbd2d9;font-size:12px;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif';
+    const who = document.createElement('span');
+    who.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    const out = document.createElement('button');
+    out.type = 'button';
+    out.textContent = 'ออกจากระบบ';
+    out.style.cssText = 'flex:none;padding:3px 10px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.15);border:0;border-radius:999px;cursor:pointer';
+    out.onclick = () => backend.signOut().catch((e) => setStatus('error', e));
+    bar.append(who, out);
+    document.body.prepend(bar);
+  }
+  bar.firstChild.textContent = '👤 ' + (user.email || user.displayName || 'เข้าสู่ระบบแล้ว');
+}
+
 // base/cursor ของการซิงก์ เก็บแยกจากข้อมูลแอป
 const metaDB = () => new Promise((res, rej) => {
   const r = indexedDB.open('sync-meta', 1);
@@ -178,6 +198,7 @@ async function connect() {
       localStorage.setItem('syncUid', u.uid);
     }
     user = u;
+    drawBar();
     if (u) { hideGate(); sync.start(u.uid).catch((e) => setStatus('error', e)); }
     else { sync.stop(); setStatus('out'); showGate(); }
   });
