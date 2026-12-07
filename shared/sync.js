@@ -61,27 +61,46 @@ function draw() {
 }
 
 // หน้าบังคับเข้าสู่ระบบ: แสดงเมื่อเชื่อมต่อ Firebase ได้แต่ยังไม่ได้ login
+// ใช้ชื่อ ไอคอน และสีธีมของแอปที่เปิดอยู่ จึงใช้ร่วมกันได้ทั้งสองแอป
 let gate = null;
+const G_LOGO = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 function showGate() {
   if (gate && gate.isConnected) return;
+  const theme = (document.querySelector('meta[name="theme-color"]') || {}).content || '#0f766e';
+  const iconHref = (document.querySelector('link[rel="icon"]') || {}).href;
+  const title = document.title || 'แอป';
   gate = document.createElement('div');
-  gate.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:#111;color:#fff;font-family:inherit';
-  const h = document.createElement('h2');
-  h.textContent = 'กรุณาเข้าสู่ระบบ';
-  const p = document.createElement('p');
-  p.textContent = 'เข้าสู่ระบบด้วย Google เพื่อใช้งานและซิงก์ข้อมูลข้ามเครื่อง';
-  const msg = document.createElement('p');
-  msg.style.color = '#f88';
-  const b = document.createElement('button');
+  gate.setAttribute('role', 'dialog');
+  gate.setAttribute('aria-modal', 'true');
+  gate.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif;background:linear-gradient(160deg,' + theme + ',#0b1f2a)';
+  const card = document.createElement('div');
+  card.style.cssText = 'width:100%;max-width:380px;box-sizing:border-box;padding:32px 24px 24px;border-radius:20px;text-align:center;background:#fff;color:#1f2933;box-shadow:0 20px 60px rgba(0,0,0,.35)';
+  const mk = (tag, css, text) => { const e = document.createElement(tag); e.style.cssText = css; if (text) e.textContent = text; return e; };
+  if (iconHref) {
+    const img = mk('img', 'width:72px;height:72px;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.2)');
+    img.src = iconHref; img.alt = '';
+    card.append(img);
+  }
+  card.append(
+    mk('h1', 'margin:16px 0 4px;font-size:24px', title),
+    mk('p', 'margin:0 0 20px;color:#7b8794;font-size:14px', 'เข้าสู่ระบบเพื่อเริ่มใช้งาน'),
+  );
+  const list = mk('ul', 'list-style:none;margin:0 0 24px;padding:0;text-align:left;font-size:14px;line-height:1.9');
+  for (const t of ['☁️ ข้อมูลสำรองไว้บนคลาวด์อัตโนมัติ', '🔄 ซิงก์ตรงกันทุกเครื่อง มือถือและคอมพิวเตอร์', '🔒 เห็นเฉพาะข้อมูลของบัญชีคุณเท่านั้น']) list.append(mk('li', '', t));
+  const b = mk('button', 'display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 16px;font-size:16px;font-weight:600;font-family:inherit;color:#1f2933;background:#fff;border:1px solid #cbd2d9;border-radius:12px;cursor:pointer');
   b.type = 'button';
-  b.textContent = 'เข้าสู่ระบบด้วย Google';
-  b.style.cssText = 'padding:12px 24px;font-size:16px;border-radius:8px;border:0;cursor:pointer';
-  b.onclick = () => backend.signIn().catch((e) => {
-    if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) return;
-    console.error('sync', e);
-    msg.textContent = '⚠️ ' + (ERR[e.code] || 'เข้าสู่ระบบไม่สำเร็จ (' + (e.code || e.message) + ')');
-  });
-  gate.append(h, p, b, msg);
+  b.innerHTML = G_LOGO + '<span>เข้าสู่ระบบด้วย Google</span>';
+  const msg = mk('p', 'min-height:1.2em;margin:12px 0 0;color:#dc2626;font-size:13px');
+  b.onclick = () => {
+    msg.textContent = '';
+    backend.signIn().catch((e) => {
+      if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) return;
+      console.error('sync', e);
+      msg.textContent = '⚠️ ' + (ERR[e.code] || 'เข้าสู่ระบบไม่สำเร็จ (' + (e.code || e.message) + ')');
+    });
+  };
+  card.append(list, b, msg);
+  gate.append(card);
   document.body.append(gate);
 }
 function hideGate() { if (gate) { gate.remove(); gate = null; } }
