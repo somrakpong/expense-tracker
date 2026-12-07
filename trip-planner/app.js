@@ -246,11 +246,14 @@ document.getElementById('menu').onclick = () => {
     { node: h('div', { class: 'row' },
       h('button', { type: 'button', class: 'btn ghost', onclick: exportJson }, 'สำรองข้อมูล'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => document.getElementById('file').click() }, 'นำเข้า')) },
+    { node: h('button', { type: 'button', class: 'btn ghost', onclick: () => document.getElementById('mdFile').click() }, 'นำเข้าทริปจาก Markdown (.md)') },
   ], () => {});
   if (window.AppSync) window.AppSync.mount(syncBox);
 };
 const fileInput = h('input', { type: 'file', id: 'file', accept: 'application/json', hidden: true, onchange: importJson });
 document.body.append(fileInput);
+const mdInput = h('input', { type: 'file', id: 'mdFile', accept: '.md,.markdown,.txt,text/markdown,text/plain', hidden: true, onchange: importMd });
+document.body.append(mdInput);
 
 function exportJson() {
   const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })), download: `trip-backup-${new Date().toISOString().slice(0, 10)}.json` });
@@ -264,6 +267,16 @@ function importJson(e) {
     if (!confirm('นำเข้าจะแทนที่ข้อมูลปัจจุบันทั้งหมด ดำเนินการต่อ?')) return;
     state = s; route.trip = null; save(); render(); dlg.close();
   }).catch(() => alert('ไฟล์ไม่ถูกต้อง')).finally(() => { e.target.value = ''; });
+}
+
+// เพิ่มทริปใหม่จากไฟล์ Markdown (ข้อมูลเดิมไม่ถูกแตะ) ดู md-import.js
+function importMd(e) {
+  const file = e.target.files[0]; if (!file) return;
+  file.text().then((txt) => {
+    const trip = parseTripMd(txt, file.name);
+    if (!confirm(`เพิ่มทริป "${trip.name}" (${trip.items.length} รายการ) จากไฟล์ Markdown?`)) return;
+    state.trips.push(trip); route.trip = trip.id; save(); render(); dlg.close();
+  }).catch(() => alert('ไม่พบตารางงบประมาณในไฟล์ Markdown (ต้องมีตารางที่มีคอลัมน์ "บาท")')).finally(() => { e.target.value = ''; });
 }
 
 // ---------- sync adapter ----------

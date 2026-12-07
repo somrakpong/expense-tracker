@@ -230,6 +230,8 @@
     'นำเข้า': 'Import',
     'นำเข้าจะแทนที่ข้อมูลปัจจุบันทั้งหมด ดำเนินการต่อ?': 'Importing will replace all current data. Continue?',
     'ไฟล์ไม่ถูกต้อง': 'Invalid file',
+    'นำเข้าทริปจาก Markdown (.md)': 'Import trip from Markdown (.md)',
+    'ไม่พบตารางงบประมาณในไฟล์ Markdown (ต้องมีตารางที่มีคอลัมน์ "บาท")': 'No budget table found in the Markdown file (it needs a table with a "บาท" (baht) column)',
     'ตั๋ว/แพ็กเกจ': 'Tickets/Packages',
     'ของใช้': 'Supplies',
     'สื่อสาร': 'Communication',
@@ -265,6 +267,7 @@
     [/^⚠️ เข้าสู่ระบบไม่สำเร็จ \((.*)\)$/, (m) => `⚠️ Sign-in failed (${m[1]})`],
     [/^฿([\d,]+) จ่ายแล้ว · ฿([\d,]+) \/ ฿([\d,]+)$/, (m) => `฿${m[1]} paid · ฿${m[2]} / ฿${m[3]}`],
     [/^เพดาน ฿([\d,]+)( · ¥1 ≈ ฿[\d.]+)?$/, (m) => `Ceiling ฿${m[1]}${m[2] || ''}`],
+    [/^เพิ่มทริป "(.+)" \((\d+) รายการ\) จากไฟล์ Markdown\?$/, (m) => `Add trip "${m[1]}" (${m[2]} items) from the Markdown file?`],
     [/^ลบทริป "(.+)" \?$/, (m) => `Delete trip "${m[1]}"?`],
   ];
   // ส่วนย่อยที่แทรกอยู่ในข้อความยาว (เช่น ข้อความยืนยันนำเข้า)
