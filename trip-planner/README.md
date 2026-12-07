@@ -17,4 +17,4 @@ python -m http.server 8090 --directory trip-planner
 - ยังไม่ได้นำเข้า `tokyo-trip-plan-v2.md` (แผนเที่ยวรายวัน) — ไฟล์นี้ไม่พบในเครื่อง
 - ไอเดียถัดไป: แท็บแผนรายวัน (itinerary), เช็กลิสต์แยกจากบันทึก, ส่งออก CSV
 - เปลี่ยนเลขเวอร์ชัน `CACHE` ใน `sw.js` ทุกครั้งที่แก้โค้ด
-- `.github/workflows/pages.yml` ปัจจุบัน deploy เฉพาะ `expense-tracker` — ยังไม่ได้เพิ่ม trip-planner
+- deploy ผ่าน `.github/workflows/pages.yml` ร่วมกับ expense-tracker (หน้าแรกมีลิงก์ไปทั้งสองแอป)
