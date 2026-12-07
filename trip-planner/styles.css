@@ -56,3 +56,46 @@ dialog::backdrop { background: rgba(0,0,0,.4); }
 .tab { flex: 1; border: 0; background: none; padding: 8px; border-radius: 9px; color: var(--muted); }
 .tab.on { background: var(--surface); color: var(--primary); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .time { width: 48px; flex: none; font-variant-numeric: tabular-nums; color: var(--primary); font-weight: 600; }
+
+/* ---------- responsive: mobile + desktop ---------- */
+input, select, textarea { font-size: 16px; }              /* กัน iOS ซูมอัตโนมัติตอนโฟกัส */
+.icon-btn, .chk, .btn, .tab { touch-action: manipulation; }
+.chk { position: relative; }
+.chk::after { content: ""; position: absolute; inset: -10px; }  /* ขยายพื้นที่แตะ */
+.btn:focus-visible, .tab:focus-visible, .item:focus-visible, .trip:focus-visible, .icon-btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--primary); outline-offset: 2px;
+}
+@media (hover: hover) {
+  .trip:hover, .item:hover { background: #f8fafc; }
+  .trip:hover { border-color: #bfdbfe; }
+  .icon-btn:hover { background: rgba(255,255,255,.28); }
+  .btn:hover { filter: brightness(1.08); }
+}
+.top h1 { max-width: 720px; }
+
+/* มือถือ: dialog เป็น bottom sheet */
+@media (max-width: 599px) {
+  dialog { margin: auto 0 0; width: 100%; max-width: none; border-radius: 16px 16px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); max-height: 90dvh; }
+  .actions .btn { flex: 1; }
+}
+
+/* แท็บเล็ต/เดสก์ท็อป */
+@media (min-width: 720px) {
+  .top { padding-left: max(16px, calc(50vw - 480px)); padding-right: max(16px, calc(50vw - 480px)); }
+  main { max-width: 960px; padding: 24px 16px; }
+  body { padding-bottom: 60px; }
+  /* รายการทริปเป็นกริด */
+  main:has(> .trip) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-items: start; }
+  main:has(> .trip) .card { margin: 0; }
+  main:has(> .trip) .empty { grid-column: 1 / -1; }
+  /* หน้าทริป: สรุปซ้าย เนื้อหาขวา */
+  main:has(> .tabs) { display: grid; grid-template-columns: 300px 1fr; gap: 0 20px; align-items: start; }
+  main:has(> .tabs) > .tabs { grid-column: 1 / -1; max-width: 360px; }
+  main:has(> .tabs) > .summary { grid-column: 1; grid-row: 2 / span 40; position: sticky; top: 84px; }
+  main:has(> .tabs) > :not(.tabs):not(.summary):not(.fab) { grid-column: 2; }
+  .fab { right: max(24px, calc(50vw - 456px)); }
+  dialog { width: 460px; }
+}
+@media (min-width: 1000px) {
+  main:has(> .trip) { grid-template-columns: repeat(3, 1fr); }
+}

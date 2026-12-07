@@ -153,7 +153,7 @@ function editPlan(t, e) {
 
 function budgetView(t) {
   const s = totals(t);
-  const summary = h('div', { class: 'card' },
+  const summary = h('div', { class: 'card summary' },
     h('div', { class: 'muted' }, [t.dest, t.start && `${fmtDate(t.start)} – ${fmtDate(t.end)}`].filter(Boolean).join(' · ')),
     bar(t),
     h('div', { class: 'stats' },
