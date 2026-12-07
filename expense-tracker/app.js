@@ -942,6 +942,18 @@ function shiftMonth(delta) {
 $('prev').addEventListener('click', () => shiftMonth(-1));
 $('next').addEventListener('click', () => shiftMonth(1));
 
+// ทางลัดคีย์บอร์ด (เวอร์ชันเดสก์ท็อป): N = เพิ่มรายการ, / = ค้นหา, ← → = เปลี่ยนเดือน
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target;
+  if (t && (['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) || t.isContentEditable)) return;
+  if (document.querySelector('dialog[open]') || view === 'settings') return;
+  if (e.key === 'n' && view === 'list') { e.preventDefault(); openSheet(null); }
+  else if (e.key === '/' && view === 'list') { e.preventDefault(); $('search').focus(); }
+  else if (e.key === 'ArrowLeft') shiftMonth(-1);
+  else if (e.key === 'ArrowRight') shiftMonth(1);
+});
+
 // banner
 $('bannerNow').addEventListener('click', exportJson);
 $('bannerLater').addEventListener('click', () => {

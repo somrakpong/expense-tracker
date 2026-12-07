@@ -1,4 +1,4 @@
-const CACHE = 'expense-tracker-v7';
+const CACHE = 'expense-tracker-v8';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
