@@ -181,13 +181,14 @@ async function firebaseBackend() {
 async function connect() {
   if (!config || backend) return;
   try {
-    await adapter.ready;
+    if (adapter) await adapter.ready;
     backend = await firebaseBackend();
   } catch (err) {
     setStatus(navigator.onLine ? 'error' : 'offline', err);
     return;
   }
-  sync = createSync({ adapter, backend, meta, onStatus: setStatus });
+  // หน้าที่ไม่มี adapter (เช่นหน้าแรก) ใช้เฉพาะการเข้าสู่ระบบ ไม่ซิงก์ข้อมูล
+  sync = adapter ? createSync({ adapter, backend, meta, onStatus: setStatus }) : null;
   backend.onUser((u) => {
     if (u) {
       const prev = localStorage.getItem('syncUid');
@@ -199,8 +200,8 @@ async function connect() {
     }
     user = u;
     drawBar();
-    if (u) { hideGate(); sync.start(u.uid).catch((e) => setStatus('error', e)); }
-    else { sync.stop(); setStatus('out'); showGate(); }
+    if (u) { hideGate(); if (sync) sync.start(u.uid).catch((e) => setStatus('error', e)); else setStatus('ok'); }
+    else { if (sync) sync.stop(); setStatus('out'); showGate(); }
   });
 }
 
