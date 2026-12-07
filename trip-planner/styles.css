@@ -27,6 +27,12 @@ main { max-width: 720px; margin: 0 auto; padding: 14px; }
 .bar { height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; margin: 10px 0 4px; display: flex; }
 .bar i { display: block; height: 100%; }
 .bar .paid { background: var(--ok); } .bar .plan { background: #93c5fd; }
+.bar.warn .paid { background: var(--warn); }
+.bar.over .paid { background: var(--bad); } .bar.over .plan { background: #fca5a5; }
+.badge.st { margin: 0 6px 0 0; vertical-align: baseline; }
+.badge.st.done { background: #e5e7eb; color: #4b5563; }
+.badge.st.now { background: #dcfce7; color: var(--ok); }
+h3.group { margin: 8px 4px 0; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 8px; }
 .stats span { display: block; font-size: .75rem; color: var(--muted); }
 .stats strong { font-size: 1rem; }
@@ -71,7 +77,6 @@ input, select, textarea { font-size: 16px; }              /* กัน iOS ซ�
   .icon-btn:hover { background: rgba(255,255,255,.28); }
   .btn:hover { filter: brightness(1.08); }
 }
-.top h1 { max-width: 720px; }
 
 /* มือถือ: dialog เป็น bottom sheet */
 @media (max-width: 599px) {
@@ -81,11 +86,15 @@ input, select, textarea { font-size: 16px; }              /* กัน iOS ซ�
 
 /* แท็บเล็ต/เดสก์ท็อป */
 @media (min-width: 720px) {
-  .top { padding-left: max(16px, calc(50vw - 480px)); padding-right: max(16px, calc(50vw - 480px)); }
+  /* ส่วนหัวชิดแนวเดียวกับคอลัมน์เนื้อหา (main กว้าง 960px + padding 16px) */
+  .top { padding-left: max(16px, calc(50vw - 464px)); padding-right: max(16px, calc(50vw - 464px)); }
+  .top h1 { text-align: left; }
+  .icon-btn[hidden] { display: none; }
   main { max-width: 960px; padding: 24px 16px; }
   body { padding-bottom: 60px; }
   /* รายการทริปเป็นกริด */
-  main:has(> .trip) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-items: start; }
+  main:has(> .trip) { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 420px)); gap: 12px; align-items: start; }
+  main:has(> .trip) h3.group { grid-column: 1 / -1; }
   main:has(> .trip) .card { margin: 0; }
   main:has(> .trip) .empty { grid-column: 1 / -1; }
   /* หน้าทริป: สรุปซ้าย เนื้อหาขวา */
@@ -95,7 +104,4 @@ input, select, textarea { font-size: 16px; }              /* กัน iOS ซ�
   main:has(> .tabs) > :not(.tabs):not(.summary):not(.fab) { grid-column: 2; }
   .fab { right: max(24px, calc(50vw - 456px)); }
   dialog { width: 460px; }
-}
-@media (min-width: 1000px) {
-  main:has(> .trip) { grid-template-columns: repeat(3, 1fr); }
 }

@@ -82,7 +82,10 @@ function totals(t) {
 function bar(t) {
   const { paid, plan } = totals(t);
   const base = Math.max(t.ceiling, paid + plan) || 1;
-  return h('div', { class: 'bar' }, h('i', { class: 'paid', style: `width:${(paid / base) * 100}%` }), h('i', { class: 'plan', style: `width:${(plan / base) * 100}%` }));
+  // เกินเพดาน = แดง, ใกล้เพดาน (≥90%) และทริปยังไม่จบ = เหลือง
+  const use = t.ceiling > 0 ? (paid + plan) / t.ceiling : 0;
+  const level = use > 1 ? ' over' : use >= 0.9 && tripStatus(t) !== 'done' ? ' warn' : '';
+  return h('div', { class: 'bar' + level }, h('i', { class: 'paid', style: `width:${(paid / base) * 100}%` }), h('i', { class: 'plan', style: `width:${(plan / base) * 100}%` }));
 }
 
 // ---------- views ----------
@@ -95,17 +98,48 @@ function render() {
   view.append(...(t ? tripView(t) : listView()));
 }
 
+// สถานะทริปจากวันที่: done = จบแล้ว, now = กำลังเดินทาง, soon = ยังไม่ถึงวันไป, '' = ไม่ระบุวัน
+const todayStr = () => ymd(new Date());
+function tripStatus(t) {
+  const today = todayStr();
+  if (t.end && today > t.end) return 'done';
+  if (t.start && today < t.start) return 'soon';
+  if (t.start && t.end) return 'now';
+  return '';
+}
+function statusBadge(t) {
+  const s = tripStatus(t);
+  if (s === 'done') return h('span', { class: 'badge st done' }, 'จบแล้ว');
+  if (s === 'now') return h('span', { class: 'badge st now' }, 'กำลังเดินทาง');
+  if (s === 'soon') {
+    const n = Math.round((new Date(t.start + 'T00:00') - new Date(todayStr() + 'T00:00')) / 864e5);
+    return h('span', { class: 'badge st' }, n === 1 ? 'พรุ่งนี้' : `อีก ${n} วัน`);
+  }
+  return null;
+}
+// ทริปมี รายการสกุลเยนจริงหรือไม่ (ใช้ตัดสินว่าจะแสดงเรทเยน)
+const hasYen = (t) => t.items.some((i) => i.cur === 'JPY');
+
 function listView() {
   if (!state.trips.length) return [h('div', { class: 'empty' }, 'ยังไม่มีทริป กด + เพื่อเพิ่ม'), fab(() => editTrip())];
-  const cards = [...state.trips].sort((a, b) => (a.start || '').localeCompare(b.start || '')).map((t) => {
+  const card = (t) => {
     const s = totals(t);
     return h('button', { class: 'card trip', onclick: () => { route.trip = t.id; route.tab = 'budget'; render(); } },
       h('h2', {}, t.name, h('span', { class: 'badge ' + (t.type === 'dom' ? 'dom' : '') }, t.type === 'dom' ? 'ในประเทศ' : 'ต่างประเทศ')),
-      h('div', { class: 'muted' }, [t.dest, t.start && `${fmtDate(t.start)} – ${fmtDate(t.end)}`].filter(Boolean).join(' · ')),
+      h('div', { class: 'muted' }, statusBadge(t), [t.dest, t.start && `${fmtDate(t.start)} – ${fmtDate(t.end)}`].filter(Boolean).join(' · ')),
       bar(t),
       h('div', { class: 'muted' }, `฿${fmt(s.paid)} จ่ายแล้ว · ฿${fmt(s.all)} / ฿${fmt(t.ceiling)}`));
-  });
-  return [...cards, fab(() => editTrip())];
+  };
+  // ทริปที่ยังไม่จบเรียงจากใกล้ถึงสุดก่อน ทริปที่จบแล้วเรียงจากล่าสุดก่อน
+  const byStart = (a, b) => (a.start || '').localeCompare(b.start || '');
+  const ahead = state.trips.filter((t) => tripStatus(t) !== 'done').sort(byStart);
+  const done = state.trips.filter((t) => tripStatus(t) === 'done').sort((a, b) => byStart(b, a));
+  const both = ahead.length > 0 && done.length > 0;
+  return [
+    both && h('h3', { class: 'group' }, 'ทริปที่กำลังจะมาถึง'), ...ahead.map(card),
+    both && h('h3', { class: 'group' }, 'ทริปที่จบแล้ว'), ...done.map(card),
+    fab(() => editTrip()),
+  ].filter(Boolean);
 }
 
 function tabs() {
@@ -160,7 +194,7 @@ function budgetView(t) {
       h('div', {}, h('span', {}, 'จ่ายแล้ว'), h('strong', {}, '฿' + fmt(s.paid))),
       h('div', {}, h('span', {}, 'ประมาณการรวม'), h('strong', {}, '฿' + fmt(s.all))),
       h('div', {}, h('span', {}, s.left >= 0 ? 'เหลือในเพดาน' : 'เกินเพดาน'), h('strong', { class: s.left < 0 ? 'over' : '' }, '฿' + fmt(Math.abs(s.left))))),
-    h('div', { class: 'muted', style: 'margin-top:10px' }, `เพดาน ฿${fmt(t.ceiling)}` + (t.type === 'intl' ? ` · ¥1 ≈ ฿${t.rate}` : '')));
+    h('div', { class: 'muted', style: 'margin-top:10px' }, `เพดาน ฿${fmt(t.ceiling)}` + (t.type === 'intl' && hasYen(t) ? ` · ¥1 ≈ ฿${t.rate}` : '')));
 
   const group = (title, list) => list.length && [h('h3', {}, `${title} (${list.length})`), h('div', { class: 'card' }, list.map((i) => itemRow(t, i)))];
   const notes = h('div', {},

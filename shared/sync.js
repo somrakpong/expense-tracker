@@ -125,10 +125,24 @@ function drawBar() {
     const right = document.createElement('span');
     right.style.cssText = 'flex:none;display:flex;align-items:center;gap:8px';
     right.append(I18N.switcher(true), out);
-    bar.append(who, right);
+    // ลิงก์กลับหน้าหลัก (เมนูเลือกแอป) แสดงในทุกหน้ายกเว้นหน้าหลักเอง
+    const left = document.createElement('span');
+    left.style.cssText = 'min-width:0;display:flex;align-items:center;gap:10px';
+    const homeUrl = new URL('../', import.meta.url);
+    const onHome = location.pathname === homeUrl.pathname || location.pathname === homeUrl.pathname + 'index.html';
+    if (!onHome) {
+      const home = document.createElement('a');
+      home.href = homeUrl.href;
+      home.textContent = '🏠 หน้าหลัก';
+      home.style.cssText = 'flex:none;padding:3px 10px;color:#fff;text-decoration:none;background:rgba(255,255,255,.15);border-radius:999px';
+      left.append(home);
+    }
+    left.append(who);
+    bar.who = who;
+    bar.append(left, right);
     document.body.prepend(bar);
   }
-  bar.firstChild.textContent = '👤 ' + (user.email || user.displayName || 'เข้าสู่ระบบแล้ว');
+  bar.who.textContent = '👤 ' + (user.email || user.displayName || 'เข้าสู่ระบบแล้ว');
 }
 
 // base/cursor ของการซิงก์ เก็บแยกจากข้อมูลแอป

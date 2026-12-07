@@ -320,3 +320,9 @@ dialog form { padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
   .cats { grid-template-columns: repeat(6, 1fr); }
   .emoji-pick { grid-template-columns: repeat(12, 1fr); }
 }
+
+/* อ่านรายการจากภาพ/สลิป */
+.scan-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.scan-row[hidden] { display: none; }
+.scan-row .btn { padding: 8px 12px; }
+.scan-row .hint { margin: 0; flex: 1; min-width: 160px; }

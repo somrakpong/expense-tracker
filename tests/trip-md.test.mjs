@@ -38,7 +38,7 @@ test('ไฟล์เล็กๆ ที่เขียนเอง', () => {
 const summary = readFileSync(new URL('../trip-planner/data/tokyo-trip-summary.md', import.meta.url), 'utf8');
 test('แบบ A: ไฟล์สรุปทริปละเอียด', () => {
   const t = parseTripMd(summary);
-  assert.equal(t.name, 'ทริปโตเกียว 6–11 พ.ย. 2569');
+  assert.equal(t.name, 'โตเกียว');
   assert.equal(t.dest, 'Tokyo, Japan');
   assert.equal(t.start, '2026-11-06');
   assert.equal(t.end, '2026-11-11');
@@ -77,4 +77,9 @@ test('แบบ A: ทริป AFA Singapore', () => {
   assert.equal(t.items.find((i) => /Bugis/.test(i.name)).cat, 'ที่พัก');
   assert.equal(t.plan.length, 15);
   assert.equal(t.plan.at(-1).date, '2026-11-30');
+});
+
+test('ตัดช่วงวันที่ท้ายชื่อทริป', () => {
+  const t = parseTripMd('# ทริปโตเกียว 6–11 พ.ย. 2569\n\n## งบประมาณ\n\n| รายการ | จำนวนเงิน |\n|---|---|\n| ค่าตั๋ว | 100 |\n');
+  assert.equal(t.name, 'ทริปโตเกียว');
 });

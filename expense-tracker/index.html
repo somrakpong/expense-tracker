@@ -141,6 +141,12 @@
         <button type="button" id="closeBtn" class="icon-btn" aria-label="ปิด">✕</button>
       </div>
 
+      <div class="scan-row" id="scanRow">
+        <button type="button" id="scanBtn" class="btn">📷 อ่านจากภาพ/สลิป</button>
+        <input type="file" id="scanFile" accept="image/*" hidden>
+        <span id="scanStatus" class="hint" role="status"></span>
+      </div>
+
       <div class="seg" role="tablist">
         <button type="button" data-type="expense" class="active">รายจ่าย</button>
         <button type="button" data-type="income">รายรับ</button>
@@ -223,6 +229,7 @@
   </dialog>
 
   <div id="toast" class="toast" role="status"></div>
+  <script src="slip-parser.js"></script>
   <script src="app.js"></script>
   <script type="module" src="../shared/sync.js"></script>
 </body>

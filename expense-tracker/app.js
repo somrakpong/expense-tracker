@@ -919,11 +919,74 @@ function openSheet(t) {
   $('date').value = t ? t.date : monthKey(today) === monthKey(viewMonth) ? toISO(today) : toISO(viewMonth);
   $('deleteBtn').hidden = !t;
   $('presetRow').hidden = !!t;
+  $('scanRow').hidden = !!t;
+  $('scanStatus').textContent = '';
   $('savePreset').checked = false;
   setType(form.type);
   sheet.showModal();
   if (!t) setTimeout(() => $('amount').focus(), 50);
 }
+
+// ---------- อ่านรายการจากภาพ/สลิป (OCR ทำงานในเบราว์เซอร์ ภาพไม่ถูกส่งออกไปไหน) ----------
+// ตัวอ่าน Tesseract.js โหลดเมื่อกดใช้ครั้งแรกเท่านั้น (ล็อกเวอร์ชันและตรวจ SRI) ส่วนข้อมูลภาษาไทยโหลดจาก CDN แล้วแคชไว้ในเครื่อง
+const TESS = {
+  src: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+  integrity: 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F',
+  langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/tha/4.0.0_best_int',
+};
+let tessLoading = null;
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  return (tessLoading ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = TESS.src; s.integrity = TESS.integrity; s.crossOrigin = 'anonymous';
+    s.onload = () => resolve(window.Tesseract);
+    s.onerror = () => { tessLoading = null; s.remove(); reject(new Error('load')); };
+    document.head.append(s);
+  }));
+}
+// ย่อภาพใหญ่ก่อนอ่าน (เร็วขึ้นมาก และยังพออ่านออก)
+async function scaledImage(file, max = 1800) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  return c;
+}
+async function scanImage(file) {
+  const status = $('scanStatus');
+  $('scanBtn').disabled = true;
+  try {
+    status.textContent = 'กำลังโหลดตัวอ่านภาษาไทย (ครั้งแรกอาจใช้เวลาสักครู่)…';
+    const T = await loadTesseract();
+    const worker = await T.createWorker('tha', 1, {
+      langPath: TESS.langPath,
+      logger: (m) => { if (m.status === 'recognizing text') status.textContent = `กำลังอ่านภาพ… ${Math.round(m.progress * 100)}%`; },
+    });
+    let text;
+    try { text = (await worker.recognize(await scaledImage(file))).data.text; } finally { await worker.terminate(); }
+    const r = parseSlip(text);
+    if (r.amount == null && !r.date) { status.textContent = 'อ่านไม่เจอยอดเงินหรือวันที่ ลองถ่ายให้ชัดขึ้นหรือกรอกเอง'; return; }
+    if (r.type !== form.type) setType(r.type);
+    if (r.amount != null) $('amount').value = String(r.amount);
+    if (r.date) $('date').value = r.date;
+    if (r.recipient && !$('note').value.trim()) $('note').value = (I18N.t('โอนให้') + ' ' + r.recipient).slice(0, 100);
+    status.textContent = 'อ่านแล้ว ตรวจสอบความถูกต้องก่อนบันทึก';
+  } catch (err) {
+    console.error(err);
+    status.textContent = 'อ่านภาพไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่ หรือกรอกเอง';
+  } finally {
+    $('scanBtn').disabled = false;
+  }
+}
+$('scanBtn').addEventListener('click', () => $('scanFile').click());
+$('scanFile').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) scanImage(f);
+});
 
 // ---------- Events ----------
 $('fab').addEventListener('click', () => openSheet(null));

@@ -33,6 +33,7 @@
     '⚠️ เบราว์เซอร์บล็อกหน้าต่างเข้าสู่ระบบ': '⚠️ The browser blocked the sign-in window',
     '⚠️ ยังไม่ได้เปิด Google login ใน Firebase': '⚠️ Google sign-in is not enabled in Firebase',
     'ออกจากระบบ': 'Sign out',
+    '🏠 หน้าหลัก': '🏠 Home',
     'เข้าสู่ระบบด้วย Google': 'Sign in with Google',
     'เข้าสู่ระบบแล้ว': 'Signed in',
     'กรุณาเข้าสู่ระบบ': 'Please sign in',
@@ -101,6 +102,13 @@
     'สี': 'Color',
     '⭐ หมวดที่ใช้บ่อย (แสดงไว้บนสุดตอนเลือกหมวด)': '⭐ Favorite category (shown at the top when choosing)',
     'ซ่อนหมวดนี้ (ไม่แสดงตอนเพิ่มรายการ)': 'Hide this category (not shown when adding)',
+
+    '📷 อ่านจากภาพ/สลิป': '📷 Read from photo/slip',
+    'กำลังโหลดตัวอ่านภาษาไทย (ครั้งแรกอาจใช้เวลาสักครู่)…': 'Loading the Thai text reader (the first time may take a moment)…',
+    'อ่านไม่เจอยอดเงินหรือวันที่ ลองถ่ายให้ชัดขึ้นหรือกรอกเอง': 'Could not find an amount or date. Try a clearer photo or enter it yourself',
+    'อ่านแล้ว ตรวจสอบความถูกต้องก่อนบันทึก': 'Read. Please check it is correct before saving',
+    'อ่านภาพไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่ หรือกรอกเอง': 'Could not read the image. Check your connection and try again, or enter it yourself',
+    'โอนให้': 'Transfer to',
 
     // ---- รายรับรายจ่าย: หมวดหมู่เริ่มต้น ----
     'อาหาร': 'Food',
@@ -193,6 +201,11 @@
     'กลับ': 'Back',
     'ยังไม่มีทริป กด + เพื่อเพิ่ม': 'No trips yet — press + to add one',
     'ในประเทศ': 'Domestic',
+    'จบแล้ว': 'Finished',
+    'กำลังเดินทาง': 'Traveling',
+    'พรุ่งนี้': 'Tomorrow',
+    'ทริปที่กำลังจะมาถึง': 'Upcoming trips',
+    'ทริปที่จบแล้ว': 'Finished trips',
     'ต่างประเทศ': 'International',
     'งบประมาณ': 'Budget',
     'แผนรายวัน': 'Daily plan',
@@ -268,6 +281,8 @@
     [/^฿([\d,]+) จ่ายแล้ว · ฿([\d,]+) \/ ฿([\d,]+)$/, (m) => `฿${m[1]} paid · ฿${m[2]} / ฿${m[3]}`],
     [/^เพดาน ฿([\d,]+)( · ¥1 ≈ ฿[\d.]+)?$/, (m) => `Ceiling ฿${m[1]}${m[2] || ''}`],
     [/^เพิ่มทริป "(.+)" \((\d+) รายการ\) จากไฟล์ Markdown\?$/, (m) => `Add trip "${m[1]}" (${m[2]} items) from the Markdown file?`],
+    [/^กำลังอ่านภาพ… (\d+)%$/, (m) => `Reading the image… ${m[1]}%`],
+    [/^อีก (\d+) วัน$/, (m) => `In ${m[1]} days`],
     [/^ลบทริป "(.+)" \?$/, (m) => `Delete trip "${m[1]}"?`],
   ];
   // ส่วนย่อยที่แทรกอยู่ในข้อความยาว (เช่น ข้อความยืนยันนำเข้า)

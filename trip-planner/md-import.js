@@ -108,7 +108,9 @@
     const rate = num(get('เรท', 'rate'));
     const notes = (notesSec ? notesSec.lines : []).map((l) => l.replace(/\s+$/, '')).filter((l) => l.trim() && !/^---/.test(l.trim()))
       .map((l) => (/^\s*[-*]\s/.test(l) ? '- ' + clean(l.replace(/^\s*[-*]\s+/, '')) : clean(l))).join('\n');
-    const h1 = clean((lines.find((l) => /^#\s+/.test(l)) || '').replace(/^#\s+/, ''));
+    // ตัดช่วงวันที่ท้ายชื่อ (เช่น "ทริปโตเกียว 6–11 พ.ย. 2569") เพราะแอปแสดงวันที่แยกอยู่แล้ว
+    const h1 = clean((lines.find((l) => /^#\s+/.test(l)) || '').replace(/^#\s+/, ''))
+      .replace(new RegExp(`\\s*\\d{1,2}\\s*[-–]\\s*\\d{1,2}\\s*(?:${MONTH_RE})\\s*\\d{4}\\s*$`), '').trim();
     return {
       id: uid(),
       type: /ในประเทศ|dom/i.test(kind) ? 'dom' : /ต่างประเทศ|intl/i.test(kind) || items.some((i) => i.cur === 'JPY') ? 'intl' : 'dom',

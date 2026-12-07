@@ -1,5 +1,5 @@
-const CACHE = 'expense-tracker-v14';
-const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon.svg',
+const CACHE = 'expense-tracker-2026.12.07.2'; // รูปแบบ ปปปป.ดด.วว.ลำดับแก้ในวันนั้น
+const ASSETS = ['./', './index.html', './styles.css', './app.js', './slip-parser.js', './manifest.json', './icon.svg',
   '../shared/sync.js', '../shared/sync-core.js', '../shared/firebase-config.js', '../shared/i18n.js'];
 
 self.addEventListener('install', (e) => {
