@@ -323,16 +323,29 @@
   }
 
   // ปุ่มสลับภาษา (ไทย | EN) ใช้ซ้ำได้หลายที่
+  // บนจอสัมผัส (pointer: coarse) ปุ่มสูงอย่างน้อย 44px ตามหลักพื้นที่แตะ
+  let styled = false;
+  function addStyle() {
+    if (styled) return;
+    styled = true;
+    const st = document.createElement('style');
+    st.textContent = '.lang-sw{display:inline-flex;border-radius:999px;overflow:hidden;font-size:12px}' +
+      '.lang-sw button{border:0;padding:3px 10px;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}' +
+      '@media (pointer:coarse){.lang-sw{font-size:14px}.lang-sw button{min-height:44px;min-width:48px;padding:0 14px}}';
+    document.head.append(st);
+  }
   function switcher(dark) {
+    addStyle();
     const box = document.createElement('span');
-    box.style.cssText = 'display:inline-flex;border-radius:999px;overflow:hidden;border:1px solid ' + (dark ? 'rgba(255,255,255,.35)' : '#cbd2d9') + ';font-size:12px';
+    box.className = 'lang-sw';
+    box.style.border = '1px solid ' + (dark ? 'rgba(255,255,255,.35)' : '#cbd2d9');
     for (const [code, label] of [['th', 'ไทย'], ['en', 'EN']]) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = label;
       b.setAttribute('aria-pressed', String(lang === code));
       const on = lang === code;
-      b.style.cssText = 'border:0;padding:3px 10px;font:inherit;cursor:pointer;' + (on
+      b.style.cssText = (on
         ? 'background:' + (dark ? '#fff' : '#1f2933') + ';color:' + (dark ? '#0b1f2a' : '#fff') + ';font-weight:700'
         : 'background:transparent;color:inherit');
       b.onclick = () => { if (!on) setLang(code); };

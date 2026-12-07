@@ -326,3 +326,32 @@ dialog form { padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
 .scan-row[hidden] { display: none; }
 .scan-row .btn { padding: 8px 12px; }
 .scan-row .hint { margin: 0; flex: 1; min-width: 160px; }
+
+/* ---------- ปุ่มสำหรับมือถือ: พื้นที่แตะอย่างน้อย 44px ---------- */
+button, .chip, .quick-chip { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.month-nav button, .icon-btn { width: 44px; height: 44px; }
+.seg button { min-height: 44px; }
+@media (pointer: coarse) {
+  .chips, .quick-row { gap: 10px; }
+  .chip, .quick-chip { min-height: 44px; display: inline-flex; align-items: center; padding-top: 0; padding-bottom: 0; }
+  .chip { padding-left: 16px; padding-right: 16px; }
+  .mini-btn { width: 44px; min-height: 44px; padding: 0; }
+  .rec-toggle { min-width: 44px; min-height: 44px; padding: 0 10px; }
+  .banner button { min-height: 44px; padding: 0 16px; }
+  .banner-actions { gap: 10px; }
+  .swatch { width: 40px; height: 40px; }
+  .color-pick { gap: 8px; }
+  .emoji-pick { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .emoji { min-height: 44px; padding: 0; }
+  .check { min-height: 44px; margin-top: 4px; }
+  .check input { width: 22px; height: 22px; }
+  .toast button { min-height: 44px; padding: 0 8px; }
+  .range input, .row input, .filters input[type="search"] { min-height: 44px; }
+  .scan-row .btn { min-height: 44px; }
+}
+/* จอสัมผัสไม่มี hover จึงให้สีกดแทน */
+@media (hover: none) {
+  .chip:active, .quick-chip:active, .btn:active, .emoji:active, .mini-btn:active, .rec-toggle:active, .swatch:active,
+  .month-nav button:active, .icon-btn:active, .actions button:active, .seg button:active, .cat:active { filter: brightness(.9); transform: scale(.97); }
+  .tabs button:active { background: rgba(127, 127, 127, .15); }
+}

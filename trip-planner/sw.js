@@ -1,4 +1,4 @@
-const CACHE = 'trip-planner-2026.12.07.1'; // รูปแบบ ปปปป.ดด.วว.ลำดับแก้ในวันนั้น
+const CACHE = 'trip-planner-2026.12.07.2'; // รูปแบบ ปปปป.ดด.วว.ลำดับแก้ในวันนั้น
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './md-import.js', './manifest.json', './icon.svg',
   '../shared/sync.js', '../shared/sync-core.js', '../shared/firebase-config.js', '../shared/i18n.js'];
 

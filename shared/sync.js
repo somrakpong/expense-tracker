@@ -110,17 +110,31 @@ function hideGate() { if (gate) { gate.remove(); gate = null; } }
 
 // แถบบัญชีบนสุดของทุกหน้า: แสดงอีเมลที่ login อยู่ และปุ่มออกจากระบบ
 let bar = null;
+// แถบบัญชี: ปุ่มบนจอสัมผัส (pointer: coarse) สูงอย่างน้อย 44px
+let barStyled = false;
+function addBarStyle() {
+  if (barStyled) return;
+  barStyled = true;
+  const st = document.createElement("style");
+  st.textContent = ".acct-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 12px;background:#0b1f2a;color:#cbd2d9;font-size:12px;font-family:system-ui,-apple-system,\"Segoe UI\",\"Noto Sans Thai\",sans-serif}" +
+    ".acct-pill{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;font:inherit;color:#fff;text-decoration:none;background:rgba(255,255,255,.15);border:0;border-radius:999px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}" +
+    ".acct-pill:active{background:rgba(255,255,255,.3)}" +
+    "@media (pointer:coarse){.acct-bar{padding:4px 12px;font-size:13px}.acct-pill{min-height:44px;padding:0 16px;font-size:14px}}";
+  document.head.append(st);
+}
+
 function drawBar() {
   if (!user) { if (bar) { bar.remove(); bar = null; } return; }
   if (!bar || !bar.isConnected) {
     bar = document.createElement('div');
-    bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 12px;background:#0b1f2a;color:#cbd2d9;font-size:12px;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif';
+    bar.className = "acct-bar";
+    addBarStyle();
     const who = document.createElement('span');
     who.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
     const out = document.createElement('button');
     out.type = 'button';
     out.textContent = 'ออกจากระบบ';
-    out.style.cssText = 'flex:none;padding:3px 10px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.15);border:0;border-radius:999px;cursor:pointer';
+    out.className = "acct-pill";
     out.onclick = () => backend.signOut().catch((e) => setStatus('error', e));
     const right = document.createElement('span');
     right.style.cssText = 'flex:none;display:flex;align-items:center;gap:8px';
@@ -134,7 +148,7 @@ function drawBar() {
       const home = document.createElement('a');
       home.href = homeUrl.href;
       home.textContent = '🏠 หน้าหลัก';
-      home.style.cssText = 'flex:none;padding:3px 10px;color:#fff;text-decoration:none;background:rgba(255,255,255,.15);border-radius:999px';
+      home.className = "acct-pill";
       left.append(home);
     }
     left.append(who);

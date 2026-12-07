@@ -105,3 +105,20 @@ input, select, textarea { font-size: 16px; }              /* กัน iOS ซ�
   .fab { right: max(24px, calc(50vw - 456px)); }
   dialog { width: 460px; }
 }
+
+/* ---------- ปุ่มสำหรับมือถือ: พื้นที่แตะอย่างน้อย 44px ---------- */
+button { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.icon-btn { width: 44px; height: 44px; }
+@media (pointer: coarse) {
+  .btn, .tab { min-height: 44px; }
+  .item { min-height: 52px; }
+  .chk::after { inset: -12px; }
+  .fab { width: 60px; height: 60px; }
+  .actions { gap: 10px; }
+  select, input:not([type="checkbox"]) { min-height: 44px; }
+}
+/* จอสัมผัสไม่มี hover จึงให้สีกดแทน */
+@media (hover: none) {
+  .btn:active, .tab:active, .icon-btn:active, .chk:active, .fab:active { filter: brightness(.9); transform: scale(.97); }
+  .trip:active, .item:active { background: #eef2f7; }
+}
