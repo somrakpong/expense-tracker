@@ -1,0 +1,15 @@
+{
+  "name": "รายรับรายจ่าย",
+  "short_name": "รายรับรายจ่าย",
+  "description": "บันทึกรายรับรายจ่ายส่วนตัว ใช้งานออฟไลน์ได้",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f7",
+  "theme_color": "#0f766e",
+  "lang": "th",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

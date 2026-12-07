@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="รายรับรายจ่าย">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>รายรับรายจ่าย</title>
+</head>
+<body>
+  <header class="top" id="top">
+    <div class="month-nav">
+      <button id="prev" aria-label="เดือนก่อน">‹</button>
+      <h1 id="monthLabel"></h1>
+      <button id="next" aria-label="เดือนถัดไป">›</button>
+    </div>
+    <div class="balance">
+      <span>คงเหลือ</span>
+      <strong id="balance">฿0</strong>
+    </div>
+    <div class="cards">
+      <div class="card income"><span>รายรับ</span><strong id="sumIncome">฿0</strong></div>
+      <div class="card expense"><span>รายจ่าย</span><strong id="sumExpense">฿0</strong></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- รายการ -->
+    <section id="view-list" class="view">
+      <div class="filters">
+        <input id="search" type="search" placeholder="ค้นหาโน้ตหรือหมวดหมู่" autocomplete="off">
+        <div class="chips" id="typeChips">
+          <button type="button" data-f="all" class="chip active">ทั้งหมด</button>
+          <button type="button" data-f="income" class="chip">รายรับ</button>
+          <button type="button" data-f="expense" class="chip">รายจ่าย</button>
+          <button type="button" id="rangeToggle" class="chip">📅 ช่วงวันที่</button>
+        </div>
+        <div class="range" id="rangeBox" hidden>
+          <label>จาก <input type="date" id="from"></label>
+          <label>ถึง <input type="date" id="to"></label>
+          <button type="button" id="rangeClear" class="chip">ล้าง</button>
+        </div>
+      </div>
+      <div id="list" class="list"></div>
+    </section>
+
+    <!-- สรุป -->
+    <section id="view-stats" class="view" hidden>
+      <div class="panel">
+        <h3>รายจ่ายตามหมวดหมู่</h3>
+        <div id="donut"></div>
+        <ul id="legend" class="legend"></ul>
+      </div>
+      <div class="panel" id="dailyPanel">
+        <h3>รายจ่ายรายวัน</h3>
+        <div id="bars"></div>
+      </div>
+      <div class="panel">
+        <h3>งบประมาณประจำเดือน</h3>
+        <div id="budgetBars"></div>
+      </div>
+    </section>
+
+    <!-- ตั้งค่า -->
+    <section id="view-settings" class="view" hidden>
+      <div class="panel">
+        <h3>งบประมาณรายหมวด (บาท/เดือน)</h3>
+        <p class="hint">เว้นว่างไว้ถ้าไม่ต้องการตั้งงบ</p>
+        <div id="budgetInputs" class="budget-inputs"></div>
+      </div>
+      <div class="panel">
+        <h3>รายการประจำ</h3>
+        <p class="hint">ระบบจะเพิ่มรายการให้อัตโนมัติทุกเดือนเมื่อถึงวันที่กำหนด (ตอนเปิดแอป) การแก้ไขมีผลกับรายการที่จะสร้างต่อไปเท่านั้น</p>
+        <div id="recList" class="rec-list"></div>
+        <button type="button" id="recAdd" class="btn">＋ เพิ่มรายการประจำ</button>
+      </div>
+      <div class="panel">
+        <h3>สำรองและกู้คืนข้อมูล</h3>
+        <p class="hint">ข้อมูลเก็บในเครื่องนี้เท่านั้น ควรสำรองไว้เป็นระยะ</p>
+        <div class="btn-col">
+          <button type="button" id="exportJson" class="btn">⬇ สำรองข้อมูล (JSON)</button>
+          <button type="button" id="exportCsv" class="btn">⬇ ส่งออก CSV (เปิดใน Excel)</button>
+          <button type="button" id="importBtn" class="btn">⬆ นำเข้าจากไฟล์ JSON</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button id="fab" class="fab" aria-label="เพิ่มรายการ">+</button>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="list" class="active"><i>🧾</i>รายการ</button>
+    <button data-view="stats"><i>📊</i>สรุป</button>
+    <button data-view="settings"><i>⚙️</i>ตั้งค่า</button>
+  </nav>
+
+  <dialog id="sheet">
+    <form id="form" method="dialog">
+      <div class="sheet-head">
+        <h2 id="sheetTitle">เพิ่มรายการ</h2>
+        <button type="button" id="closeBtn" class="icon-btn" aria-label="ปิด">✕</button>
+      </div>
+
+      <div class="seg" role="tablist">
+        <button type="button" data-type="expense" class="active">รายจ่าย</button>
+        <button type="button" data-type="income">รายรับ</button>
+      </div>
+
+      <label class="amount">
+        <span>฿</span>
+        <input id="amount" type="text" inputmode="decimal" placeholder="0" autocomplete="off" required>
+      </label>
+
+      <div id="cats" class="cats"></div>
+
+      <div class="row">
+        <label>วันที่ <input id="date" type="date" required></label>
+        <label>โน้ต <input id="note" type="text" maxlength="100" placeholder="ไม่บังคับ"></label>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="deleteBtn" class="danger" hidden>ลบ</button>
+        <button type="submit" class="primary">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rSheet">
+    <form id="rForm" method="dialog">
+      <div class="sheet-head">
+        <h2 id="rTitle">เพิ่มรายการประจำ</h2>
+        <button type="button" id="rClose" class="icon-btn" aria-label="ปิด">✕</button>
+      </div>
+
+      <div class="seg" id="rSeg">
+        <button type="button" data-rtype="expense" class="active">รายจ่าย</button>
+        <button type="button" data-rtype="income">รายรับ</button>
+      </div>
+
+      <label class="amount">
+        <span>฿</span>
+        <input id="rAmount" type="text" inputmode="decimal" placeholder="0" autocomplete="off" required>
+      </label>
+
+      <div id="rCats" class="cats"></div>
+
+      <div class="row">
+        <label>ทุกวันที่ (1–31) <input id="rDay" type="number" min="1" max="31" required></label>
+        <label>เริ่มตั้งแต่ <input id="rStart" type="date" required></label>
+      </div>
+      <div class="row single">
+        <label>โน้ต <input id="rNote" type="text" maxlength="100" placeholder="เช่น ค่าเน็ต, ค่าเช่าห้อง"></label>
+      </div>
+      <p class="hint" id="rHint">เดือนที่มีวันน้อยกว่านี้ (เช่น 31 ใน ก.พ.) จะใช้วันสุดท้ายของเดือนแทน</p>
+
+      <div class="actions">
+        <button type="button" id="rDelete" class="danger" hidden>ลบ</button>
+        <button type="submit" class="primary">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
