@@ -28,6 +28,8 @@ python -m http.server 8080
    - Branch: **main** / folder **/ (root)** → Save
 4. รอ 1–2 นาที ลิงก์จะเป็น `https://<ชื่อผู้ใช้>.github.io/expense-tracker/`
 
+> ถ้า git repository อยู่ที่โฟลเดอร์แม่ (แอปอยู่ในโฟลเดอร์ย่อย `expense-tracker/`) ให้ใช้ workflow ที่ `.github/workflows/pages.yml` แทน และตั้ง Settings → Pages → Source เป็น **GitHub Actions**
+
 ทุกไฟล์ใช้ path แบบ relative จึงทำงานได้ใน sub-path ของ GitHub Pages โดยไม่ต้องแก้อะไร
 
 ## ติดตั้งเป็นแอปบนมือถือ
