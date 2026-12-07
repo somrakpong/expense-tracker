@@ -957,7 +957,7 @@ async function scaledImage(file, max = 1800) {
 }
 async function scanImage(file) {
   const status = $('scanStatus');
-  $('scanBtn').disabled = true;
+  $('scanFile').disabled = true; $('scanBtn').classList.add('busy');
   try {
     status.textContent = 'กำลังโหลดตัวอ่านภาษาไทย (ครั้งแรกอาจใช้เวลาสักครู่)…';
     const T = await loadTesseract();
@@ -976,16 +976,16 @@ async function scanImage(file) {
     status.textContent = 'อ่านแล้ว ตรวจสอบความถูกต้องก่อนบันทึก';
   } catch (err) {
     console.error(err);
-    status.textContent = 'อ่านภาพไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่ หรือกรอกเอง';
+    status.textContent = 'อ่านภาพไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่ หรือกรอกเอง (' + ((err && (err.message || err.name)) || err) + ')';
   } finally {
-    $('scanBtn').disabled = false;
+    $('scanFile').disabled = false; $('scanBtn').classList.remove('busy');
   }
 }
-$('scanBtn').addEventListener('click', () => $('scanFile').click());
+// ปุ่มเป็น <label for=scanFile> เปิดตัวเลือกรูปด้วยกลไกของเบราว์เซอร์เอง (เสถียรกว่าสั่ง click() ผ่านสคริปต์บน iOS)
 $('scanFile').addEventListener('change', (e) => {
   const f = e.target.files[0];
-  e.target.value = '';
-  if (f) scanImage(f);
+  // ล้างค่าหลังอ่านเสร็จ (ไม่ล้างทันที เพราะบน iOS ไฟล์อาจใช้ไม่ได้ถ้าล้างก่อน) เพื่อให้เลือกรูปเดิมซ้ำได้
+  if (f) scanImage(f).finally(() => { e.target.value = ''; });
 });
 
 // ---------- Events ----------

@@ -355,3 +355,8 @@ button, .chip, .quick-chip { touch-action: manipulation; -webkit-user-select: no
   .month-nav button:active, .icon-btn:active, .actions button:active, .seg button:active, .cat:active { filter: brightness(.9); transform: scale(.97); }
   .tabs button:active { background: rgba(127, 127, 127, .15); }
 }
+
+/* ปุ่มอ่านภาพเป็น <label> ผูกกับช่องเลือกไฟล์ที่ซ่อนแบบยังแตะได้ (ไม่ใช้ display:none) */
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); pointer-events: none; }
+label.btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.btn.busy { opacity: .55; pointer-events: none; }
