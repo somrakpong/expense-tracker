@@ -17,7 +17,7 @@ body {
   min-height: 100dvh;
   padding-bottom: calc(150px + env(safe-area-inset-bottom));
 }
-button { font: inherit; cursor: pointer; }
+button { font: inherit; color: inherit; cursor: pointer; }
 
 .top {
   background: var(--primary);

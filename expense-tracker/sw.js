@@ -1,6 +1,6 @@
-const CACHE = 'expense-tracker-v12';
+const CACHE = 'expense-tracker-v14';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon.svg',
-  '../shared/sync.js', '../shared/sync-core.js', '../shared/firebase-config.js'];
+  '../shared/sync.js', '../shared/sync-core.js', '../shared/firebase-config.js', '../shared/i18n.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

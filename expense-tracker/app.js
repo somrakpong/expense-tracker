@@ -89,7 +89,7 @@ function run(store, mode, fn) {
 
 // ---------- Helpers ----------
 const $ = (id) => document.getElementById(id);
-const fmt = new Intl.NumberFormat('th-TH', { maximumFractionDigits: 2 });
+const fmt = new Intl.NumberFormat(I18N.locale, { maximumFractionDigits: 2 });
 const money = (n) => '฿' + fmt.format(n);
 const pad = (n) => String(n).padStart(2, '0');
 const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -153,10 +153,10 @@ const byNewest = (a, b) => b.date.localeCompare(a.date) || b.createdAt - a.creat
 
 // ---------- Render: header ----------
 function renderHeader(scope) {
-  const shortDate = (s) => new Date(s + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+  const shortDate = (s) => new Date(s + 'T00:00:00').toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short', year: '2-digit' });
   $('monthLabel').textContent = rangeActive()
     ? `${filter.from ? shortDate(filter.from) : '…'} – ${filter.to ? shortDate(filter.to) : '…'}`
-    : viewMonth.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+    : viewMonth.toLocaleDateString(I18N.locale, { month: 'long', year: 'numeric' });
   const income = sum(scope, 'income');
   const expense = sum(scope, 'expense');
   $('sumIncome').textContent = money(income);
@@ -191,7 +191,7 @@ function renderList(scope) {
     const net = rows.reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
     const d = new Date(date + 'T00:00:00');
     const head = el('div', { className: 'day-head' },
-      el('span', { textContent: d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }) }),
+      el('span', { textContent: d.toLocaleDateString(I18N.locale, { weekday: 'short', day: 'numeric', month: 'short' }) }),
       el('span', { textContent: (net > 0 ? '+' : net < 0 ? '−' : '') + money(Math.abs(net)) }));
     const box = el('div', { className: 'day-items' });
     for (const t of rows) {
@@ -352,7 +352,7 @@ function renderBanner() {
 function renderBackupInfo() {
   const last = Number(ls.get('lastBackupAt')) || 0;
   $('backupInfo').textContent = last
-    ? `สำรองล่าสุด: ${new Date(last).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}`
+    ? `สำรองล่าสุด: ${new Date(last).toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short', year: 'numeric' })}`
     : 'ยังไม่เคยสำรองข้อมูล';
 }
 async function updateStorageInfo() {
@@ -725,8 +725,8 @@ function csvCell(v) {
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 async function exportCsv() {
-  const rows = [['วันที่', 'ประเภท', 'หมวดหมู่', 'จำนวนเงิน', 'โน้ต']];
-  for (const t of [...all].sort(byNewest)) rows.push([t.date, t.type === 'income' ? 'รายรับ' : 'รายจ่าย', findCat(t.category).name, t.amount, t.note || '']);
+  const rows = [['วันที่', 'ประเภท', 'หมวดหมู่', 'จำนวนเงิน', 'โน้ต'].map(I18N.t)];
+  for (const t of [...all].sort(byNewest)) rows.push([t.date, I18N.t(t.type === 'income' ? 'รายรับ' : 'รายจ่าย'), I18N.t(findCat(t.category).name), t.amount, t.note || '']);
   const text = '﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
   if (await saveFile(`expense-${stamp()}.csv`, 'text/csv;charset=utf-8', text)) toast('ส่งออก CSV แล้ว');
 }

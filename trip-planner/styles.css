@@ -9,7 +9,7 @@ body {
   background: var(--bg); color: var(--text); min-height: 100dvh;
   padding-bottom: calc(40px + env(safe-area-inset-bottom));
 }
-button { font: inherit; cursor: pointer; }
+button { font: inherit; color: inherit; cursor: pointer; }
 .top {
   background: var(--primary); color: #fff; display: flex; align-items: center; gap: 8px;
   padding: calc(10px + env(safe-area-inset-top)) 12px 14px; position: sticky; top: 0; z-index: 5;

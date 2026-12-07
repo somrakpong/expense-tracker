@@ -71,9 +71,9 @@ function h(tag, props = {}, ...kids) {
   for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
   return el;
 }
-const fmt = (n) => Math.round(n).toLocaleString('th-TH');
+const fmt = (n) => Math.round(n).toLocaleString(I18N.locale);
 const thb = (item, t) => (item.cur === 'JPY' ? item.amount * t.rate : item.amount);
-const fmtDate = (d) => (d ? new Date(d + 'T00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }) : '');
+const fmtDate = (d) => (d ? new Date(d + 'T00:00').toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short', year: '2-digit' }) : '');
 function totals(t) {
   let paid = 0, plan = 0;
   for (const i of t.items) (i.paid ? (paid += thb(i, t)) : (plan += thb(i, t)));
@@ -123,7 +123,7 @@ function planView(t) {
   const out = [...days].sort().map((date) => {
     const list = (t.plan || []).filter((e) => e.date === date).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
     const n = t.start ? Math.round((new Date(date + 'T00:00') - new Date(t.start + 'T00:00')) / 864e5) + 1 : null;
-    return [h('h3', {}, (n ? `Day ${n} · ` : '') + (date ? new Date(date + 'T00:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }) : 'ไม่ระบุวัน')),
+    return [h('h3', {}, (n ? `Day ${n} · ` : '') + (date ? new Date(date + 'T00:00').toLocaleDateString(I18N.locale, { weekday: 'short', day: 'numeric', month: 'short' }) : 'ไม่ระบุวัน')),
       h('div', { class: 'card' }, list.length ? list.map((e) => planRow(t, e)) : h('div', { class: 'muted' }, 'ยังไม่มีแผน — กด + เพื่อเพิ่ม'))];
   });
   return [...out.flat(), fab(() => editPlan(t))];

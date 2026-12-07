@@ -100,6 +100,9 @@ function showGate() {
     });
   };
   card.append(list, b, msg);
+  const sw = I18N.switcher(false);
+  sw.style.marginTop = '16px';
+  card.append(sw);
   gate.append(card);
   document.body.append(gate);
 }
@@ -119,7 +122,10 @@ function drawBar() {
     out.textContent = 'ออกจากระบบ';
     out.style.cssText = 'flex:none;padding:3px 10px;font-size:12px;font-family:inherit;color:#fff;background:rgba(255,255,255,.15);border:0;border-radius:999px;cursor:pointer';
     out.onclick = () => backend.signOut().catch((e) => setStatus('error', e));
-    bar.append(who, out);
+    const right = document.createElement('span');
+    right.style.cssText = 'flex:none;display:flex;align-items:center;gap:8px';
+    right.append(I18N.switcher(true), out);
+    bar.append(who, right);
     document.body.prepend(bar);
   }
   bar.firstChild.textContent = '👤 ' + (user.email || user.displayName || 'เข้าสู่ระบบแล้ว');
