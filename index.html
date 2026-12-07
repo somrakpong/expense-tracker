@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="color-scheme" content="light dark">
+  <title>แอปของฉัน</title>
+  <style>
+    :root {
+      --bg: #f3f5f7; --surface: #fff; --text: #1f2933; --muted: #7b8794; --border: #e4e7eb;
+      --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #11161b; --surface: #1c232b; --text: #e8ecef; --muted: #8b98a5; --border: #2a333d; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif;
+      display: flex; flex-direction: column;
+    }
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%); color: #fff;
+      padding: calc(48px + env(safe-area-inset-top)) 20px 72px; text-align: center;
+    }
+    header h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -.01em; }
+    header p { margin: 0; opacity: .85; font-size: 1.02rem; }
+    main { flex: 1; width: 100%; max-width: 760px; margin: -40px auto 0; padding: 0 16px 32px; }
+    .grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .card {
+      --accent: #0f766e;
+      display: flex; flex-direction: column; gap: 6px; padding: 22px 20px 20px; text-decoration: none; color: inherit;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow);
+      border-top: 5px solid var(--accent); transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .card.trip { --accent: #1d4ed8; }
+    .icon {
+      width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 1.9rem; margin-bottom: 8px;
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+    .card h2 { margin: 0; font-size: 1.2rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.55; }
+    .open { margin-top: 12px; font-weight: 600; color: var(--accent); font-size: .92rem; }
+    .open::after { content: ' →'; }
+    .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    @media (hover: hover) {
+      .card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(15, 23, 42, .08), 0 14px 32px rgba(15, 23, 42, .12); }
+    }
+    .card:active { transform: scale(.985); }
+    .tip { text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.7; margin: 28px 8px 0; }
+    footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 12px 16px calc(20px + env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>แอปของฉัน</h1>
+    <p>วันนี้อยากทำอะไรดี?</p>
+  </header>
+
+  <main>
+    <div class="grid">
+      <a class="card" href="expense-tracker/">
+        <div class="icon" aria-hidden="true">💰</div>
+        <h2>รายรับรายจ่าย</h2>
+        <p>บันทึกรายรับรายจ่าย ดูสรุปและกราฟรายเดือน ตั้งงบรายหมวด และรายการประจำอัตโนมัติ</p>
+        <span class="open">เปิดแอป</span>
+      </a>
+      <a class="card trip" href="trip-planner/">
+        <div class="icon" aria-hidden="true">🧳</div>
+        <h2>วางแผนทริป</h2>
+        <p>วางงบประมาณและจัดแผนเที่ยวรายวัน ไว้ดูได้ทั้งบนมือถือและคอมพิวเตอร์</p>
+        <span class="open">เปิดแอป</span>
+      </a>
+    </div>
+    <p class="tip">💡 ติดตั้งลงหน้าจอหลักได้ทั้งสองแอป — มือถือ: เมนูเบราว์เซอร์ → Add to Home Screen / Install app</p>
+  </main>
+
+  <footer>แอปของฉัน</footer>
+</body>
+</html>
