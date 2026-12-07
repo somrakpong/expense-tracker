@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ทริป">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>วางแผนทริป</title>
+</head>
+<body>
+  <header class="top">
+    <button id="back" class="icon-btn" aria-label="กลับ" hidden>‹</button>
+    <h1 id="title">ทริปของฉัน</h1>
+    <button id="menu" class="icon-btn" aria-label="ตั้งค่า">⋯</button>
+  </header>
+  <main id="view"></main>
+
+  <dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+  <script src="app.js"></script>
+</body>
+</html>

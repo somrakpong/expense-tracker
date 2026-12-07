@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8080", "--directory", "expense-tracker"],
       "port": 8080
+    },
+    {
+      "name": "trip-planner",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8090", "--directory", "trip-planner"],
+      "port": 8090
     }
   ]
 }
