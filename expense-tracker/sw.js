@@ -1,4 +1,4 @@
-const CACHE = 'expense-tracker-2026.12.07.4'; // รูปแบบ ปปปป.ดด.วว.ลำดับแก้ในวันนั้น
+const CACHE = 'expense-tracker-2026.12.08.1'; // รูปแบบ ปปปป.ดด.วว.ลำดับแก้ในวันนั้น
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './slip-parser.js', './manifest.json', './icon.svg',
   '../shared/sync.js', '../shared/sync-core.js', '../shared/firebase-config.js', '../shared/i18n.js'];
 

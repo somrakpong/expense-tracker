@@ -360,3 +360,9 @@ button, .chip, .quick-chip { touch-action: manipulation; -webkit-user-select: no
 .vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); pointer-events: none; }
 label.btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .btn.busy { opacity: .55; pointer-events: none; }
+
+/* ปุ่มหมวดหมู่: ทุกช่องกว้างเท่ากัน สูงเท่ากัน (กันข้อความยาวดันขนาดช่อง) */
+.cats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cat { min-width: 0; min-height: 84px; justify-content: center; text-align: center; line-height: 1.2; overflow: hidden; box-sizing: border-box; }
+.cat > span, .cat { overflow-wrap: anywhere; word-break: break-word; }
+@media (min-width: 700px) { .cats { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
